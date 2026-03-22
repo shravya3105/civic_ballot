@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    <style>
+        /* FLOATING POPUP */
+        .popup {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+            z-index: 9999;
+            min-width: 250px;
+            text-align: center;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { top: -50px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <form method="POST" autocomplete="off">
+        {% csrf_token %}
+
+        <h2>Register</h2>
+
+        <!-- BLOCK BROWSER AUTOFILL -->
+        <input type="text" style="display:none">
+        <input type="password" style="display:none">
+
+        <input type="text" name="name" placeholder="Name" autocomplete="off" required>
+
+        <input type="text" name="mobile" placeholder="Mobile" autocomplete="off" required>
+
+        <input type="email" name="email" placeholder="Email"
+               autocomplete="new-email" required>
+
+        <input type="password" name="password" placeholder="Password"
+               autocomplete="new-password" required>
+
+        <input type="text" name="address" placeholder="Address" autocomplete="off" required>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+</div>
+
+<!-- ERROR POPUP -->
+{% if error %}
+<div class="popup">
+    <span class="error">{{ error }}</span>
+</div>
+{% endif %}
+
+<!-- SUCCESS POPUP + REDIRECT -->
+{% if success %}
+<div class="popup">
+    <span class="success">{{ success }}</span>
+</div>
+
+<script>
+    // redirect after 2 seconds using Django URL system
+    setTimeout(() => {
+        window.location.href = "{% url 'login' %}";
+    }, 2000);
+</script>
+{% endif %}
+
+<script>
+    // auto hide popup after 3 seconds (only for error)
+    setTimeout(() => {
+        let popup = document.querySelector('.popup');
+        if (popup) {
+            popup.style.display = 'none';
+        }
+    }, 3000);
+</script>
+
+</body>
+</html>
