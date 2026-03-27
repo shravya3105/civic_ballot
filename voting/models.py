@@ -1,7 +1,7 @@
 from django.db import models
 
 
-
+# ---------------- VOTER ----------------
 class Voter(models.Model):
     voter_id = models.CharField(max_length=10, unique=True, blank=True)
     name = models.CharField(max_length=30)
@@ -28,6 +28,7 @@ class Voter(models.Model):
         super().save(*args, **kwargs)
 
 
+# ---------------- ADMIN ----------------
 class Admin(models.Model):
     admin_id = models.AutoField(primary_key=True)
     admin_name = models.CharField(max_length=30)
@@ -38,37 +39,66 @@ class Admin(models.Model):
         db_table = 'admin'
 
 
-
+# ---------------- ELECTION ----------------
 class Election(models.Model):
-    election_id = models.AutoField(primary_key=True)
+    election_id = models.CharField(primary_key=True, max_length=10, blank=True)
     election_name = models.CharField(max_length=100)
-    start_date = models.DateTimeField()
-    end_date = models.DateTimeField()
+    election_type = models.CharField(max_length=50, default="General")
+    start_date = models.DateField()
+    end_date = models.DateField()
 
     class Meta:
         db_table = 'election'
 
+    def save(self, *args, **kwargs):
+        if not self.election_id:
+            last = Election.objects.order_by('-election_id').first()
+
+            if last and last.election_id.startswith("E"):
+                number = int(last.election_id[1:]) + 1
+            else:
+                number = 1001
+
+            self.election_id = f"E{number}"
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.election_name
 
 
+# ---------------- CANDIDATE ----------------
 class Candidate(models.Model):
-    candidate_id = models.AutoField(primary_key=True)
+    candidate_id = models.CharField(primary_key=True, max_length=10, blank=True)
     candidate_name = models.CharField(max_length=100)
-    election_name = models.CharField(max_length=100)
-    election = models.ForeignKey(Election, on_delete=models.CASCADE, null=True, blank=True)
+    election_name = models.CharField(max_length=50)  # position
+    election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
     class Meta:
         db_table = 'candidate'
 
+    def save(self, *args, **kwargs):
+        if not self.candidate_id:
+            last = Candidate.objects.order_by('-candidate_id').first()
+
+            if last and last.candidate_id.startswith("CAN"):
+                number = int(last.candidate_id[3:]) + 1
+            else:
+                number = 1001
+
+            self.candidate_id = f"CAN{number}"
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.candidate_name
 
 
+# ---------------- VOTE ----------------
 class Vote(models.Model):
-    vote_id = models.AutoField(primary_key=True)
-
     voter = models.ForeignKey(Voter, on_delete=models.CASCADE)
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE)
-    election = models.ForeignKey(Election, on_delete=models.CASCADE, null=True, blank=True)
-
-    vote_time = models.DateTimeField(auto_now_add=True)
+    election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
     class Meta:
         db_table = 'vote'

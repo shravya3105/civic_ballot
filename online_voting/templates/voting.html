@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Voting Panel</title>
+
+<style>
+table {
+    margin: auto;
+    width: 70%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+
+th {
+    background: #17a2b8;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<h2>{{ election.election_name }}</h2>
+
+<table>
+<tr>
+<th>Can ID</th>
+<th>Name</th>
+<th>Position</th>
+<th>Vote</th>
+</tr>
+
+{% for c in candidates %}
+<tr>
+<td>{{ c.candidate_id }}</td>
+<td>{{ c.candidate_name }}</td>
+<td>{{ c.election_name }}</td>
+<td>
+    <button>Vote</button>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>
