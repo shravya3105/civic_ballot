@@ -24,15 +24,26 @@
             margin-bottom: 20px;
         }
 
-        .sidebar a {
+        .sidebar a, .dropdown-btn {
             display: block;
             color: white;
             padding: 12px 20px;
             text-decoration: none;
+            cursor: pointer;
         }
 
-        .sidebar a:hover {
+        .sidebar a:hover, .dropdown-btn:hover {
             background: #34495e;
+        }
+
+        /* Dropdown */
+        .dropdown-container {
+            display: none;
+            background-color: #34495e;
+        }
+
+        .dropdown-container a {
+            padding-left: 40px;
         }
 
         .main {
@@ -51,7 +62,15 @@
 <div class="sidebar">
     <h2>Admin</h2>
 
-    <a href="{% url 'create_election' %}">Election Management</a>
+    <!-- Election Management Dropdown -->
+    <div class="dropdown-btn" onclick="toggleDropdown()">
+        Election Management ▼
+    </div>
+
+    <div class="dropdown-container" id="dropdownMenu">
+        <a href="{% url 'election_management' %}?action=create">Create</a>
+        <a href="{% url 'election_management' %}?action=edit">Edit</a>
+    </div>
 
     <a href="#">Voter Management</a>
     <a href="#">Candidate Management</a>
@@ -65,6 +84,17 @@
 <div class="main">
     <h1>Welcome Admin</h1>
 </div>
+
+<script>
+function toggleDropdown() {
+    var menu = document.getElementById("dropdownMenu");
+    if (menu.style.display === "block") {
+        menu.style.display = "none";
+    } else {
+        menu.style.display = "block";
+    }
+}
+</script>
 
 </body>
 </html>

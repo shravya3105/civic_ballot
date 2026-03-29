@@ -101,43 +101,43 @@ def admin_dashboard(request):
 
     return render(request, 'a_dashboard.html')
 
+from django.shortcuts import render, redirect
+from .models import Election
 
-# ---------------- CREATE ELECTION ----------------
-def create_election(request):
-    if request.method == "POST":
+def election_management(request):
+    action = request.GET.get('action')
+
+    # 🔹 CREATE
+    if request.method == "POST" and action == "create":
         Election.objects.create(
-            election_name=request.POST['election_name'],
-            election_type=request.POST['election_type'],
+            election_name=request.POST['name'],
+            election_type=request.POST['type'],
             start_date=request.POST['start_date'],
             end_date=request.POST['end_date']
         )
-        return redirect('create_election')
+        # ✅ stay on create page
+        return redirect('/election-management/?action=create')
 
-    elections = Election.objects.all()
-    return render(request, 'create_election.html', {'elections': elections})
+    # 🔹 UPDATE
+    if request.method == "POST" and action == "edit":
+        election = Election.objects.get(election_id=request.POST['id'])
 
+        election.election_name = request.POST['name']
+        election.election_type = request.POST['type']
+        election.start_date = request.POST['start_date']
+        election.end_date = request.POST['end_date']
 
-# ---------------- EDIT ELECTION ----------------
-def edit_election(request, id):
-    election = get_object_or_404(Election, election_id=id)
-
-    if request.method == "POST":
-        election.election_name = request.POST.get('election_name')
-        election.election_type = request.POST.get('election_type')
-        election.start_date = request.POST.get('start_date')
-        election.end_date = request.POST.get('end_date')
         election.save()
 
-        return redirect('edit_election_list')
+        return redirect('/election-management/?action=edit')
 
-    return render(request, 'edit_election.html', {'election': election})
-
-
-# ---------------- EDIT ELECTION LIST (NEW ADDITION) ----------------
-def edit_election_list(request):
+    # 🔹 FETCH DATA
     elections = Election.objects.all()
-    return render(request, 'edit_election_list.html', {'elections': elections})
 
+    return render(request, 'election_management.html', {
+        'action': action if action else 'create',  # ✅ default page = create
+        'elections': elections
+    })
 
 # ---------------- VOTING PAGE ----------------
 def voting_page(request, election_id):

@@ -11,11 +11,8 @@ urlpatterns = [
     # ---------------- DASHBOARD ----------------
     path('dashboard/', views.dashboard, name='dashboard'),
     path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),
-
-    # ---------------- ELECTION MANAGEMENT ----------------
-    path('create_election/', views.create_election, name='create_election'),
-path('edit_election/<int:id>/', views.edit_election, name='edit_election'),
-
+    path('election-management/', views.election_management, name='election_management'),
+   
     # ---------------- VOTING ----------------
     path('voting/<int:election_id>/', views.voting_page, name='voting'),
 
