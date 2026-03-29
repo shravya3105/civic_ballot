@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Voter, Admin, Election, Candidate, Vote
 import re
+from django.db.models import Count
 
 
 # ---------------- LOGIN PAGE ----------------
@@ -202,3 +203,37 @@ def results_page(request):
 def logout_view(request):
     request.session.flush()
     return redirect('login')
+
+# RESULT DECLARATION
+def declare_results(request):
+    results = Vote.objects.values('candidate__candidate_name')\
+        .annotate(total_votes=Count('candidate'))\
+        .order_by('-total_votes')
+
+    winner = results[0] if results else None
+
+    return render(request, 'declare_results.html', {
+        'results': results,
+        'winner': winner
+    })
+#vote
+def view_votes(request):
+    votes = Vote.objects.select_related('candidate').all()
+
+    # Statistics
+    results = Vote.objects.values('candidate__candidate_name')\
+        .annotate(total_votes=Count('candidate'))
+
+    total_votes = sum(r['total_votes'] for r in results)
+
+    for r in results:
+        if total_votes > 0:
+            r['percentage'] = round((r['total_votes'] / total_votes) * 100, 2)
+        else:
+            r['percentage'] = 0
+
+    return render(request, 'view_votes.html', {
+        'votes': votes,
+        'results': results,
+        'total_votes': total_votes
+    })

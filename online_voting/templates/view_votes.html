@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>View Votes & Statistics</title>
+
+```
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        text-align: center;
+        margin: 0;
+    }
+
+    .top-bar {
+        width: 100%;
+        background-color: #2c3e50;
+        padding: 15px;
+        text-align: left;
+    }
+
+    .back-btn {
+        text-decoration: none;
+        background-color: #3498db;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 6px;
+        font-weight: bold;
+    }
+
+    h2 {
+        color: #2c3e50;
+        margin-top: 20px;
+    }
+
+    table {
+        margin: 20px auto;
+        border-collapse: collapse;
+        width: 70%;
+        background-color: white;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+
+    th {
+        background-color: #3498db;
+        color: white;
+        padding: 12px;
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .section {
+        margin-top: 30px;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="top-bar">
+    <a href="{% url 'admin_dashboard' %}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+</div>
+
+<h2>🗳️ All Votes</h2>
+
+<table>
+<tr>
+    <th>Voter ID</th>
+    <th>Candidate</th>
+</tr>
+
+{% for v in votes %}
+
+<tr>
+    <td>{{ v.id }}</td>
+    <td>{{ v.candidate.candidate_name }}</td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="2">No votes yet</td>
+</tr>
+{% endfor %}
+</table>
+
+<div class="section">
+<h2>📊 Statistics</h2>
+
+<p><strong>Total Votes:</strong> {{ total_votes }}</p>
+
+<table>
+<tr>
+    <th>Candidate</th>
+    <th>Votes</th>
+    <th>Percentage</th>
+</tr>
+
+{% for r in results %}
+
+<tr>
+    <td>{{ r.candidate__candidate_name }}</td>
+    <td>{{ r.total_votes }}</td>
+    <td>{{ r.percentage }}%</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+</body>
+</html>

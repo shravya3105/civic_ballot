@@ -21,4 +21,9 @@ urlpatterns = [
 
     # ---------------- LOGOUT ----------------
     path('logout/', views.logout_view, name='logout'),
+
+    #-----------------View result & Result Declaration
+    path('declare-results/', views.declare_results, name='declare_results'),
+    path('view-votes/', views.view_votes, name='view_votes'),
+    
 ]

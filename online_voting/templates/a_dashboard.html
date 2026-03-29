@@ -74,9 +74,9 @@
 
     <a href="#">Voter Management</a>
     <a href="#">Candidate Management</a>
-    <a href="#">Result Declaration</a>
-    <a href="#">View Votes</a>
-    <a href="#">Statistics</a>
+    <a href="{% url 'declare_results' %}">Result Declaration</a>
+    <a href="{% url 'view_votes' %}">View Votes & Statistics</a>
+    
 
     <a href="{% url 'logout' %}">Logout</a>
 </div>
