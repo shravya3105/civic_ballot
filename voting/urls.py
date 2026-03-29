@@ -26,4 +26,7 @@ urlpatterns = [
     path('declare-results/', views.declare_results, name='declare_results'),
     path('view-votes/', views.view_votes, name='view_votes'),
     
+#---------User's view result
+    path('view-result/', views.view_result, name='view_result'),
+    
 ]
