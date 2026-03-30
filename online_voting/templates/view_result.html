@@ -25,6 +25,7 @@
         background: white;
         padding: 20px;
         border-radius: 10px;
+        box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
     }
 
     table {
@@ -34,13 +35,20 @@
 
     th, td {
         padding: 12px;
-        text-align: center;
         border-bottom: 1px solid #ddd;
+        text-align: center;
     }
 
     th {
         background: #17a2b8;
         color: white;
+    }
+
+    .total-box {
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
     }
 
     .back-btn {
@@ -51,6 +59,10 @@
         border: none;
         border-radius: 5px;
         cursor: pointer;
+    }
+
+    .back-btn:hover {
+        background: #1a252f;
     }
 </style>
 ```
@@ -70,17 +82,22 @@
     <tr>
         <th>Candidate</th>
         <th>Votes</th>
-        <th>Percentage</th>
+        <th>Total Voters</th>
     </tr>
 
     {% for r in results %}
     <tr>
         <td>{{ r.candidate__candidate_name }}</td>
         <td>{{ r.total_votes }}</td>
-        <td>{{ r.percentage }}%</td>
+        <td>{{ total_voters }}</td>
     </tr>
     {% endfor %}
+
 </table>
+
+<div class="total-box">
+    Total People Voted: {{ total_voters }}
+</div>
 
 <button class="back-btn" onclick="window.location.href='/dashboard/'">
     Back

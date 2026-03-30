@@ -242,12 +242,10 @@ def view_result(request):
     results = Vote.objects.values('candidate__candidate_name') \
         .annotate(total_votes=Count('id'))
 
-    total_votes = sum(r['total_votes'] for r in results)
+    # ✅ total voters (overall count)
+    total_voters = Vote.objects.count()
 
-    for r in results:
-        if total_votes > 0:
-            r['percentage'] = round((r['total_votes'] / total_votes) * 100, 2)
-        else:
-            r['percentage'] = 0
-
-    return render(request, 'view_result.html', {'results': results})
+    return render(request, 'view_result.html', {
+        'results': results,
+        'total_voters': total_voters
+    })
