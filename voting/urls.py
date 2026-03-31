@@ -14,7 +14,15 @@ urlpatterns = [
     path('election-management/', views.election_management, name='election_management'),
    
     # ---------------- VOTING ----------------
-    path('voting/<int:election_id>/', views.voting_page, name='voting'),
+    #path('voting/<int:election_id>/', views.voting_page, name='voting'),
+
+     # ---------------- VOTER_MGT ----------------
+    path('voter-management/', views.voter_mgt, name='voter_mgt'),
+
+    # ---------------- CANDIDATE MANAGEMENT ----------------
+path('add-candidate/', views.add_candidate, name='add_candidate'),
+path('edit-candidate/<str:id>/', views.edit_candidate, name='edit_candidate'),
+path('delete-candidate/<str:id>/', views.delete_candidate, name='delete_candidate'),
 
     # ---------------- RESULTS ----------------
     path('results/', views.results_page, name='results'),

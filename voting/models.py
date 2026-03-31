@@ -71,7 +71,6 @@ class Election(models.Model):
 class Candidate(models.Model):
     candidate_id = models.CharField(primary_key=True, max_length=10, blank=True)
     candidate_name = models.CharField(max_length=100)
-    election_name = models.CharField(max_length=50)  # position
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
     class Meta:

@@ -249,3 +249,60 @@ def view_result(request):
         'results': results,
         'total_voters': total_voters
     })
+# ---------- VOTER_MGT ----------------
+def voter_mgt(request):
+    voters = Voter.objects.all()
+    return render(request, 'voter_mgt.html', {'voters': voters})
+
+    # ---------------- CANDIDATE MANAGEMENT ----------------
+
+# View + Add Candidate
+def add_candidate(request):
+    elections = Election.objects.all()
+    candidates = Candidate.objects.select_related('election').all()
+
+    if request.method == "POST":
+        name = request.POST.get('candidate_name')
+        election_id = request.POST.get('election')
+
+        election = Election.objects.get(election_id=election_id)
+
+        Candidate.objects.create(
+            candidate_name=name,
+            election=election
+        )
+
+        return redirect('add_candidate')
+
+    return render(request, 'candidate_mgt/c_add.html', {
+        'candidates': candidates,
+        'elections': elections
+    })
+
+
+# Edit Candidate
+def edit_candidate(request, id):
+    candidate = get_object_or_404(Candidate, candidate_id=id)
+    elections = Election.objects.all()
+
+    if request.method == "POST":
+        candidate.candidate_name = request.POST.get('candidate_name')
+        candidate.election_name = request.POST.get('election_name')
+        election_id = request.POST.get('election')
+
+        candidate.election = Election.objects.get(election_id=election_id)
+        candidate.save()
+
+        return redirect('add_candidate')
+
+    return render(request, 'candidate_mgt/c_edit.html', {
+        'candidate': candidate,
+        'elections': elections
+    })
+
+
+# Delete Candidate
+def delete_candidate(request, id):
+    candidate = get_object_or_404(Candidate, candidate_id=id)
+    candidate.delete()
+    return redirect('add_candidate')

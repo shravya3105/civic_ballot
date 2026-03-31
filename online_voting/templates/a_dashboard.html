@@ -60,7 +60,7 @@
 <body>
 
 <div class="sidebar">
-    <h2>Admin</h2>
+    <h2>MENU</h2>
 
     <!-- Election Management Dropdown -->
     <div class="dropdown-btn" onclick="toggleDropdown()">
@@ -72,8 +72,8 @@
         <a href="{% url 'election_management' %}?action=edit">Edit</a>
     </div>
 
-    <a href="#">Voter Management</a>
-    <a href="#">Candidate Management</a>
+     <a href="{% url 'voter_mgt' %}">Voter Management</a>
+    <a href="{% url 'add_candidate' %}">Candidate Management</a>
     <a href="{% url 'declare_results' %}">Result Declaration</a>
     <a href="{% url 'view_votes' %}">View Votes & Statistics</a>
     

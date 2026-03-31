@@ -1,0 +1,101 @@
+<!-- templates/view_voters.html -->
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Voter Status</title>
+
+    <style>
+        body {
+            font-family: Arial;
+        }
+
+        table {
+            width: 80%;
+            margin: auto;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid black;
+            text-align: center;
+        }
+
+        th {
+            background-color: #3f5c79;
+            color: #ebe3e3;
+        }
+
+        .status_btn {
+            padding: 6px 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            background: #3f5c79;
+        }
+
+        .voted {
+            background-color: green;
+        }
+
+        .not-voted {
+            background-color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2 style="text-align:center;">Registered Voter Management</h2>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Address</th>
+            <th>Voting Status</th>
+        </tr>
+
+        {% for voter in voters %}
+        <tr>
+            <td>{{ voter.name }}</td>
+            <td>{{ voter.mobile }}</td>
+            <td>{{ voter.email }}</td>
+            <td>{{ voter.address }}</td>
+
+            <td>
+                <button class="status_btn" onclick="showStatus('{{ voter.voter_id }}')">
+                    Check Status
+                </button>
+
+                <div id="status-{{ voter.voter_id }}" style="display:none; margin-top:5px;">
+                    {% if voter.voter_status %}
+                    <span class="voted">Voted</span>
+                    {% else %}
+                    <span class="not-voted">Not Voted</span>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+
+    </table>
+    <script>
+        function showStatus(voterId) {
+            var element = document.getElementById("status-" + voterId);
+
+            if (element.style.display === "none") {
+                element.style.display = "block";
+            } else {
+                element.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
