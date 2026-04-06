@@ -132,17 +132,35 @@
 <body>
 
 <div class="sidebar">
+<<<<<<< HEAD
+=======
+    <h2>MENU</h2>
+>>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 
     <div class="sidebar-header">
         <a href="{% url 'login' %}" class="go-back">&#8592;</a>
         <h2>Admin Panel</h2>
     </div>
 
+<<<<<<< HEAD
     <a href="{% url 'election_management' %}?action=create">Election Management</a>
     <a href="{% url 'voter_mgt' %}">Voter Management</a>
     <a href="{% url 'add_candidate' %}">Candidate Management</a>
     <a href="{% url 'declare_results' %}">Result Declaration</a>
     <a href="{% url 'view_votes' %}">View Votes & Statistics</a>
+=======
+    <div class="dropdown-container" id="dropdownMenu">
+        <a href="{% url 'election_management' %}?action=create">Create</a>
+        <a href="{% url 'election_management' %}?action=edit">Edit</a>
+    </div>
+
+     <a href="{% url 'voter_mgt' %}">Voter Management</a>
+    <a href="{% url 'add_candidate' %}">Candidate Management</a>
+    <a href="{% url 'declare_results' %}">Result Declaration</a>
+    <a href="{% url 'view_votes' %}">View Votes & Statistics</a>
+    
+
+>>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
     <a href="{% url 'logout' %}">Logout</a>
 </div>
 
