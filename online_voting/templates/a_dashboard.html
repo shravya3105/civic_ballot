@@ -6,10 +6,12 @@
     <style>
         body {
             margin: 0;
-            font-family: Arial;
+            font-family: 'Segoe UI', sans-serif;
             display: flex;
+            background: #f4f6f9;
         }
 
+        /* SIDEBAR */
         .sidebar {
             width: 250px;
             height: 100vh;
@@ -18,83 +20,163 @@
             position: fixed;
         }
 
-        .sidebar h2 {
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
             color: white;
-            text-align: center;
-            margin-bottom: 20px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
         }
 
-        .sidebar a, .dropdown-btn {
+        .go-back {
+            font-size: 24px;
+            text-decoration: none;
+            color: white;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .go-back:hover {
+            color: #28a745;
+        }
+
+        .sidebar h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .sidebar a {
             display: block;
             color: white;
             padding: 12px 20px;
             text-decoration: none;
             cursor: pointer;
+            transition: 0.3s;
         }
 
-        .sidebar a:hover, .dropdown-btn:hover {
+        .sidebar a:hover {
             background: #34495e;
         }
 
-        /* Dropdown */
-        .dropdown-container {
-            display: none;
-            background-color: #34495e;
-        }
-
-        .dropdown-container a {
-            padding-left: 40px;
-        }
-
+        /* MAIN AREA */
         .main {
             margin-left: 250px;
-            padding: 40px;
-            width: 100%;
-            background: #f4f6f9;
-            height: 100vh;
+            padding: 30px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
         }
-    </style>
 
+        h1, h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        /* WELCOME PANEL */
+        .welcome-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .welcome-panel h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .admin-info {
+            text-align: right;
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* STATS CARDS */
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            flex: 1;
+            min-width: 200px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .card h3 {
+            margin: 10px 0;
+            color: #28a745;
+        }
+
+        .card p {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+    </style>
 </head>
 
 <body>
 
 <div class="sidebar">
-    <h2>Admin</h2>
 
-    <!-- Election Management Dropdown -->
-    <div class="dropdown-btn" onclick="toggleDropdown()">
-        Election Management ▼
+    <div class="sidebar-header">
+        <a href="{% url 'login' %}" class="go-back">&#8592;</a>
+        <h2>Admin Panel</h2>
     </div>
 
-    <div class="dropdown-container" id="dropdownMenu">
-        <a href="{% url 'election_management' %}?action=create">Create</a>
-        <a href="{% url 'election_management' %}?action=edit">Edit</a>
-    </div>
-
-    <a href="#">Voter Management</a>
-    <a href="#">Candidate Management</a>
-    <a href="#">Result Declaration</a>
-    <a href="#">View Votes</a>
-    <a href="#">Statistics</a>
-
+    <a href="{% url 'election_management' %}?action=create">Election Management</a>
+    <a href="{% url 'voter_mgt' %}">Voter Management</a>
+    <a href="{% url 'add_candidate' %}">Candidate Management</a>
+    <a href="{% url 'declare_results' %}">Result Declaration</a>
+    <a href="{% url 'view_votes' %}">View Votes & Statistics</a>
     <a href="{% url 'logout' %}">Logout</a>
 </div>
 
 <div class="main">
-    <h1>Welcome Admin</h1>
+
+    <!-- WELCOME PANEL -->
+    <div class="welcome-panel">
+        <h1>Welcome, Admin!</h1>
+        <div class="admin-info">
+            Role: Administrator<br>
+            Last Login: {% now "d M Y, H:i" %}
+        </div>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="stats-container">
+        <div class="card">
+            <h3>Total Elections</h3>
+            <p>{{ total_elections }}</p>
+        </div>
+        <div class="card">
+            <h3>Total Voters</h3>
+            <p>{{ total_voters }}</p>
+        </div>
+        <div class="card">
+            <h3>Total Candidates</h3>
+            <p>{{ total_candidates }}</p>
+        </div>
+        <div class="card">
+            <h3>Total Results Declared</h3>
+            <p>{{ total_results }}</p>
+        </div>
+    </div>
+
 </div>
-
-<script>
-function toggleDropdown() {
-    var menu = document.getElementById("dropdownMenu");
-    if (menu.style.display === "block") {
-        menu.style.display = "none";
-    } else {
-        menu.style.display = "block";
-    }
-}
-</script>
-
 </body>
 </html>

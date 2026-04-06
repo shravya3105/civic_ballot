@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Results</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .back {
+            position: absolute;
+            left: 20px;
+            font-size: 22px;
+            text-decoration: none;
+            color: #2c3e50;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        /* CONTAINER */
+        .container {
+            width: 70%;
+            margin: 40px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h3 {
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            max-width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <a href="{% url 'admin_dashboard' %}" class="back">←</a>
+    <h2>Election Results</h2>
+</div>
+
+<div class="container">
+
+    <!-- Total voters -->
+    <h3>Total Voters: {{ total_voters }}</h3>
+
+    <!-- Chart -->
+    <canvas id="myChart"></canvas>
+
+</div>
+
+<script>
+    // Candidate Names
+    const labels = [
+        {% for r in results %}
+            "{{ r.candidate__candidate_name }}",
+        {% endfor %}
+    ];
+
+    // Votes Data
+    const data = [
+        {% for r in results %}
+            {{ r.total_votes }},
+        {% endfor %}
+    ];
+
+    const ctx = document.getElementById('myChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Votes',
+                data: data,
+                backgroundColor: [
+                    '#3498db',
+                    '#e74c3c',
+                    '#2ecc71',
+                    '#f1c40f',
+                    '#9b59b6'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

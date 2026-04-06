@@ -54,8 +54,14 @@
             width: 250px;
             box-shadow: 0px 6px 15px rgba(0,0,0,0.15);
             border-radius: 10px;
-            padding: 6px 0;
             z-index: 10;
+        }
+
+        /* Sub Dropdown */
+        .sub-dropdown {
+            display: none;
+            background: white;
+            width: 100%;
         }
 
         .dropdown-item {
@@ -67,23 +73,8 @@
             background: #f1f1f1;
         }
 
-        /* Sub Dropdown (right side) */
-        .sub-dropdown {
-            display: none;
-            position: absolute;
-            left: 250px;
-            top: 0;
-            background: white;
-            width: 250px;
-            box-shadow: 0px 6px 15px rgba(0,0,0,0.15);
-            border-radius: 10px;
-        }
-
-        .menu-btn:hover .dropdown {
-            display: block;
-        }
-
-        .dropdown-item:hover .sub-dropdown {
+        /* Show class */
+        .show {
             display: block;
         }
     </style>
@@ -99,33 +90,35 @@
 
     <!-- VOTING -->
     <div class="menu-btn">
-        <button>Voting</button>
+        <button onclick="toggleVoting()">Voting ▼</button>
 
-        <div class="dropdown">
-            <div class="dropdown-item">
-                Choose Election
+        <div id="votingDropdown" class="dropdown">
 
-                <div class="sub-dropdown">
-                    <div class="dropdown-item" onclick="openVoting('E1001')">
-                        College Election 2026
+            <!-- Choose Election -->
+            <div class="dropdown-item" onclick="toggleElection(event)">
+                Choose Election ▼
+            </div>
+
+            <!-- Dynamic Elections -->
+            <div id="electionDropdown" class="sub-dropdown">
+
+                {% for e in elections %}
+                    <div class="dropdown-item"
+                         onclick="openVoting('{{ e.election_id }}')">
+                        {{ e.election_name }}
                     </div>
-
-                    <div class="dropdown-item" onclick="openVoting('E1002')">
-                        Student Council Election
-                    </div>
-
-                    <div class="dropdown-item" onclick="openVoting('E1003')">
-                        Hostel Election
-                    </div>
-                </div>
+                {% empty %}
+                    <div class="dropdown-item">No elections available</div>
+                {% endfor %}
 
             </div>
+
         </div>
     </div>
 
-    <!-- VIEW RESULTS -->
+    <!-- ✅ VIEW RESULTS (FIXED) -->
     <div class="menu-btn">
-        <button onclick="window.location.href='/results/'">
+        <button onclick="window.location.href='{% url 'view_result' %}'">
             View Results
         </button>
     </div>
@@ -133,11 +126,6 @@
     <!-- SETTINGS -->
     <div class="menu-btn">
         <button>Settings</button>
-
-        <div class="dropdown">
-            <div class="dropdown-item">Profile</div>
-            <div class="dropdown-item">Change Password</div>
-        </div>
     </div>
 
     <!-- LOGOUT -->
@@ -150,6 +138,15 @@
 </div>
 
 <script>
+function toggleVoting() {
+    document.getElementById("votingDropdown").classList.toggle("show");
+}
+
+function toggleElection(event) {
+    event.stopPropagation();
+    document.getElementById("electionDropdown").classList.toggle("show");
+}
+
 function openVoting(electionId) {
     window.location.href = "/voting/" + electionId + "/";
 }

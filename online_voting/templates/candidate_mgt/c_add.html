@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candidate Management</title>
+
+    <style>
+    body {
+        font-family: 'Segoe UI';
+        background-color: #f4f6f9;
+        margin: 0;
+    }
+
+    /* HEADER */
+    .header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        padding: 15px 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        position: relative;
+    }
+
+    .back {
+        position: absolute;
+        left: 20px;
+        font-size: 22px;
+        text-decoration: none;
+        color: #2c3e50;
+    }
+
+    .header h2 {
+        margin: 0;
+    }
+
+    /* FORM + TABLE */
+    .container {
+        padding: 20px;
+    }
+
+    form {
+        background: white;
+        padding: 20px;
+        width: 350px;
+        margin: 20px auto;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    input:focus, select:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        background-color: #31659d;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #7191b4;
+    }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background: white;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background-color: #31659d;
+        color: white;
+    }
+
+    tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    hr {
+        width: 80%;
+        margin: 30px auto;
+    }
+
+    .edit {
+        color:#1a89ab;
+    }
+
+    .edit:hover {
+        color:rgb(68, 49, 216);
+    }
+
+    .del {
+        color:rgb(194, 87, 87);
+    }
+
+    .del:hover {
+        color:rgb(255, 44, 44);
+    }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <a href="{% url 'admin_dashboard' %}" class="back">←</a>
+    <h2>Candidate Management</h2>
+</div>
+
+<div class="container">
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="candidate_name" placeholder="Candidate Name" required>
+
+        <select name="election" required>
+            <option value="">Select Election</option>
+            {% for e in elections %}
+                <option value="{{ e.election_id }}">{{ e.election_name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Add Candidate</button>
+    </form>
+
+    <hr>
+
+    <h2 style="text-align:center;">Candidate List</h2>
+
+    <table>
+        <tr>
+            <th>Candidate ID</th>
+            <th>Name</th>
+            <th>Election name</th>
+            <th>Action</th>
+        </tr>
+
+        {% for c in candidates %}
+        <tr>
+            <td>{{ c.candidate_id }}</td>
+            <td>{{ c.candidate_name }}</td>
+            <td>{{ c.election.election_name }}</td>
+
+            <td>
+                <a href="{% url 'edit_candidate' c.candidate_id %}" class="edit">Edit</a>
+                |
+                <a href="{% url 'delete_candidate' c.candidate_id %}" class="del"
+                   onclick="return confirm('Are you sure you want delete?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+</body>
+</html>

@@ -3,7 +3,7 @@ from django.db import models
 
 # ---------------- VOTER ----------------
 class Voter(models.Model):
-    voter_id = models.CharField(max_length=10, unique=True, blank=True)
+    voter_id = models.CharField(max_length=10, primary_key=True, blank=True)  # ✅ PRIMARY KEY
     name = models.CharField(max_length=30)
     mobile = models.CharField(max_length=10)
     email = models.EmailField(unique=True)
@@ -16,9 +16,9 @@ class Voter(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.voter_id:
-            last = Voter.objects.order_by('-id').first()
+            last = Voter.objects.order_by('-voter_id').first()
 
-            if last and last.voter_id and last.voter_id.startswith("V"):
+            if last and last.voter_id.startswith("V"):
                 number = int(last.voter_id[1:]) + 1
             else:
                 number = 1001
@@ -26,6 +26,9 @@ class Voter(models.Model):
             self.voter_id = f"V{number}"
 
         super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.voter_id
 
 
 # ---------------- ADMIN ----------------
@@ -37,6 +40,9 @@ class Admin(models.Model):
 
     class Meta:
         db_table = 'admin'
+
+    def __str__(self):
+        return self.admin_name
 
 
 # ---------------- ELECTION ----------------
@@ -96,9 +102,15 @@ class Candidate(models.Model):
 
 # ---------------- VOTE ----------------
 class Vote(models.Model):
-    voter = models.ForeignKey(Voter, on_delete=models.CASCADE)
-    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE)
+    vote_id = models.AutoField(primary_key=True)  # ✅ will be 1001+
+    voter = models.ForeignKey(Voter, on_delete=models.CASCADE)  # ✅ stores V1001
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
+    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE)
+    vote_time = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = 'vote'
+        unique_together = ('voter', 'election')  # ✅ prevent duplicate voting
+
+    def __str__(self):
+        return f"{self.voter.voter_id} voted for {self.candidate.candidate_name}"

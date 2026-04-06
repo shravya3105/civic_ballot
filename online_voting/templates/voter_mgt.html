@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Voter Status</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI';
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .back {
+            position: absolute;
+            left: 20px;
+            font-size: 22px;
+            text-decoration: none;
+            color: #2c3e50;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        /* TABLE */
+        table {
+            width: 80%;
+            margin: 40px auto;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid black;
+            text-align: center;
+        }
+
+        th {
+            background-color: #3f5c79;
+            color: #ebe3e3;
+        }
+
+        .status_btn {
+            padding: 6px 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            background: #3f5c79;
+            cursor: pointer;
+        }
+
+        .voted {
+            background-color: green;
+            padding: 4px 8px;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .not-voted {
+            background-color: red;
+            padding: 4px 8px;
+            color: white;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <a href="{% url 'admin_dashboard' %}" class="back">←</a>
+        <h2>Registered Voter Management</h2>
+    </div>
+
+    <!-- TABLE -->
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Email</th>
+            <th>Address</th>
+            <th>Voting Status</th>
+        </tr>
+
+        {% for item in voter_data %}
+        {% with voter=item.voter %}
+        <tr>
+            <td>{{ voter.name }}</td>
+            <td>{{ voter.mobile }}</td>
+            <td>{{ voter.email }}</td>
+            <td>{{ voter.address }}</td>
+
+            <td>
+                <button class="status_btn" onclick="showStatus('{{ voter.voter_id }}')">
+                    Check Status
+                </button>
+
+                <div id="status-{{ voter.voter_id }}" style="display:none; margin-top:5px;">
+                    {% if item.has_voted %}
+                        <span class="voted">Voted</span>
+                    {% else %}
+                        <span class="not-voted">Not Voted</span>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+    </table>
+
+    <script>
+        function showStatus(voterId) {
+            var element = document.getElementById("status-" + voterId);
+            element.style.display = element.style.display === "none" ? "block" : "none";
+        }
+    </script>
+
+</body>
+</html>

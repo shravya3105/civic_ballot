@@ -7,26 +7,128 @@
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 
     <style>
-        .container p {
-            margin-top: 15px;
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER FIXED TOP */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            position: fixed;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #28a745;
             text-align: center;
+            flex: 1;
         }
 
-        a {
-            color: blue;
+        /* ICONS CONTAINER ON LEFT */
+        .header-icons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-icons a {
+            font-size: 22px;
             text-decoration: none;
+            color: #2c3e50;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            transition: all 0.2s ease;
         }
 
-        a:hover {
-            text-decoration: underline;
+        .header-icons a:hover {
+            background: #e6f4ea;
+            border-color: #28a745;
         }
 
-        /* 🔥 FORCE RADIO INLINE */
-        .role-box {
+        /* CENTER CONTENT */
+        .content {
+            flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 80px;
+            padding-top: 80px;
+        }
+
+        /* CARD (PHONE SHAPE) */
+        .card {
+            width: 350px;
+            background: white;
+            padding: 30px 25px;
+            border-radius: 35px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .card h2 {
+            margin-bottom: 25px;
+            color: #28a745;
+        }
+
+        /* INPUT FIELDS */
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        input[type="email"]:hover,
+        input[type="password"]:hover,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 5px rgba(40,167,69,0.3);
+        }
+
+        /* LOGIN BUTTON */
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 25px;
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #218838;
+        }
+
+        /* ROLE SELECTION */
+        .role-box {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
             margin-bottom: 15px;
         }
 
@@ -34,13 +136,31 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 16px;
+            font-size: 14px;
             cursor: pointer;
-            white-space: nowrap;
         }
 
-        .role-box input {
-            margin: 0;
+        /* LINK */
+        p {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        p a {
+            color: #28a745;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        p a:hover {
+            text-decoration: underline;
+        }
+
+        /* ERROR MESSAGE */
+        .error {
+            color: red;
+            font-weight: bold;
+            margin-bottom: 10px;
         }
     </style>
 
@@ -57,46 +177,52 @@
 
 <body>
 
-<div class="container">
-
-    <h2>Login</h2>
-
-    <form id="loginForm" method="POST" action="/user_login/" autocomplete="off">
-        {% csrf_token %}
-
-        <!-- RADIO BUTTON -->
-        <div class="role-box">
-
-            <label>
-                <input type="radio" name="role" value="user" onclick="setUser()" checked>
-                User
-            </label>
-
-            <label>
-                <input type="radio" name="role" value="admin" onclick="setAdmin()">
-                Admin
-            </label>
-
+    <!-- HEADER WITH TITLE AND ICONS ON LEFT -->
+    <div class="header">
+        <div class="header-icons">
+            <a href="{% url 'register' %}" title="Go Back">←</a>
+            <a href="" title="Refresh Page">⟳</a>
         </div>
+        <h2>Let’s Get You Signed In!</h2>
+        <div style="width: 72px;"></div> <!-- placeholder to keep title centered -->
+    </div>
 
-        <input type="email" name="email" placeholder="Enter Email" required autocomplete="off">
+    <!-- CENTERED CARD -->
+    <div class="content">
+        <div class="card">
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
 
-        <input type="password" name="password" placeholder="Enter Password" required autocomplete="new-password">
+            <form id="loginForm" method="POST" action="/user_login/" autocomplete="off">
+                {% csrf_token %}
 
-        <button type="submit">Login</button>
+                <!-- ROLE SELECTION -->
+                <div class="role-box">
+                    <label>
+                        <input type="radio" name="role" value="user" onclick="setUser()" checked>
+                        User
+                    </label>
 
-    </form>
+                    <label>
+                        <input type="radio" name="role" value="admin" onclick="setAdmin()">
+                        Admin
+                    </label>
+                </div>
 
-    {% if error %}
-        <p style="color:red;">{{ error }}</p>
-    {% endif %}
+                <!-- EMAIL AND PASSWORD -->
+                <input type="email" name="email" placeholder="Enter Email" required autocomplete="off">
+                <input type="password" name="password" placeholder="Enter Password" required autocomplete="new-password">
 
-    <p>
-        New user?
-        <a href="{% url 'register' %}">Register here</a>
-    </p>
+                <!-- LOGIN BUTTON -->
+                <button type="submit">Login</button>
+            </form>
 
-</div>
+            <p>
+                New user? <a href="{% url 'register' %}">Register here</a>
+            </p>
+        </div>
+    </div>
 
 </body>
 </html>

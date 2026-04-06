@@ -1,51 +1,155 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Voting Panel</title>
+    <title>Voting</title>
 
-<style>
-table {
-    margin: auto;
-    width: 70%;
-    border-collapse: collapse;
-}
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f6f9;
+        }
 
-th, td {
-    border: 1px solid #ddd;
-    padding: 10px;
-}
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
 
-th {
-    background: #17a2b8;
-    color: white;
-}
-</style>
+        .back {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .header h2 {
+            margin: 0 auto;
+        }
+
+        table {
+            width: 90%;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f1f1f1;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #2c3e50;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #34495e;
+        }
+
+        .message {
+            width: 60%;
+            margin: 20px auto;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .error {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .no-data {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 18px;
+        }
+    </style>
 </head>
 
 <body>
 
-<h2>{{ election.election_name }}</h2>
+<!-- HEADER -->
+<div class="header">
+    <a href="/dashboard/" class="back">←</a>
+    <h2>Voting</h2>
+</div>
+
+<!-- MESSAGE -->
+{% if message %}
+<div class="message {% if 'successfully' in message %}success{% else %}error{% endif %}">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- IF NO ELECTION SELECTED -->
+{% if not candidates %}
+<div class="no-data">
+    <p>Please select an election from dashboard</p>
+</div>
+{% endif %}
+
+<!-- CANDIDATE TABLE -->
+{% if candidates %}
+<h3 style="text-align:center;">Candidates for {{ election_name }}</h3>
 
 <table>
-<tr>
-<th>Can ID</th>
-<th>Name</th>
-<th>Position</th>
-<th>Vote</th>
-</tr>
+    <tr>
+        <th>Candidate ID</th>
+        <th>Candidate Name</th>
+        <th>Election Name</th>
+        <th>Election ID</th>
+        <th>Action</th>
+    </tr>
 
-{% for c in candidates %}
-<tr>
-<td>{{ c.candidate_id }}</td>
-<td>{{ c.candidate_name }}</td>
-<td>{{ c.election_name }}</td>
-<td>
-    <button>Vote</button>
-</td>
-</tr>
-{% endfor %}
-
+    {% for c in candidates %}
+    <tr>
+        <td>{{ c.candidate_id }}</td>
+        <td>{{ c.candidate_name }}</td>
+        <td>{{ c.election.election_name }}</td>
+        <td>{{ c.election.election_id }}</td>
+        <td>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="candidate_id" value="{{ c.candidate_id }}">
+                <button type="submit" class="btn">Vote</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No candidates available</td>
+    </tr>
+    {% endfor %}
 </table>
+{% endif %}
 
 </body>
 </html>

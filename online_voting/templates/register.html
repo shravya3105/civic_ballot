@@ -7,7 +7,127 @@
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 
     <style>
-        /* FLOATING POPUP */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* HEADER FIXED TOP */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            position: fixed;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header a {
+            font-size: 22px;
+            text-decoration: none;
+            color: #2c3e50;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            transition: all 0.2s ease;
+        }
+
+        .header a:hover {
+            background: #e6f4ea;
+            border-color: #28a745;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #28a745;
+            text-align: center;
+            flex: 1;
+        }
+
+        /* CENTER CONTENT */
+        .content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 80px; /* space for fixed header */
+        }
+
+        /* CARD (PHONE SHAPE) */
+        .card {
+            width: 350px;
+            background: white;
+            padding: 30px 25px;
+            border-radius: 35px; /* rounded like a phone */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #28a745;
+        }
+
+        /* INPUT FIELDS */
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 25px; /* pill shaped */
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background: transparent; /* remove background */
+        }
+
+        input[type="text"]:hover,
+        input[type="email"]:hover,
+        input[type="password"]:hover,
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 5px rgba(40,167,69,0.3);
+        }
+
+        /* REGISTER BUTTON */
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 25px; /* pill shaped */
+            background-color: #28a745;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #218838;
+        }
+
+        /* POPUPS */
         .popup {
             position: fixed;
             top: 20px;
@@ -16,91 +136,82 @@
             background: white;
             padding: 15px 25px;
             border-radius: 8px;
-            box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
             z-index: 9999;
             min-width: 250px;
             text-align: center;
             animation: slideDown 0.4s ease;
         }
 
+        .popup .error { color: red; font-weight: bold; }
+        .popup .success { color: green; font-weight: bold; }
+
         @keyframes slideDown {
             from { top: -50px; opacity: 0; }
             to { top: 20px; opacity: 1; }
-        }
-
-        .error {
-            color: red;
-            font-weight: bold;
-        }
-
-        .success {
-            color: green;
-            font-weight: bold;
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+    <!-- HEADER WITH GO BACK AND REFRESH -->
+    <div class="header">
+        <div class="header-left">
+            <a href="{% url 'login' %}">←</a>
+            <a href="">⟳</a>
+        </div>
+        <h2>Welcome! Let’s Create Your Account</h2>
+        <div></div>
+    </div>
 
-    <form method="POST" autocomplete="off">
-        {% csrf_token %}
+    <!-- CENTERED CARD -->
+    <div class="content">
+        <div class="card">
+            <form method="POST" autocomplete="off">
+                {% csrf_token %}
 
-        <h2>Register</h2>
+                <!-- HIDDEN INPUTS TO BLOCK BROWSER AUTOFILL -->
+                <input type="text" style="display:none">
+                <input type="password" style="display:none">
 
-        <!-- BLOCK BROWSER AUTOFILL -->
-        <input type="text" style="display:none">
-        <input type="password" style="display:none">
+                <input type="text" name="name" placeholder="Name" autocomplete="off" required>
+                <input type="text" name="mobile" placeholder="Mobile" autocomplete="off" required>
+                <input type="email" name="email" placeholder="Email" autocomplete="new-email" required>
+                <input type="password" name="password" placeholder="Password" autocomplete="new-password" required>
+                <input type="text" name="address" placeholder="Address" autocomplete="off" required>
 
-        <input type="text" name="name" placeholder="Name" autocomplete="off" required>
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </div>
 
-        <input type="text" name="mobile" placeholder="Mobile" autocomplete="off" required>
+    <!-- ERROR POPUP -->
+    {% if error %}
+    <div class="popup">
+        <span class="error">{{ error }}</span>
+    </div>
+    {% endif %}
 
-        <input type="email" name="email" placeholder="Email"
-               autocomplete="new-email" required>
+    <!-- SUCCESS POPUP + REDIRECT -->
+    {% if success %}
+    <div class="popup">
+        <span class="success">{{ success }}</span>
+    </div>
+    <script>
+        setTimeout(() => {
+            window.location.href = "{% url 'login' %}";
+        }, 2000);
+    </script>
+    {% endif %}
 
-        <input type="password" name="password" placeholder="Password"
-               autocomplete="new-password" required>
-
-        <input type="text" name="address" placeholder="Address" autocomplete="off" required>
-
-        <button type="submit">Register</button>
-
-    </form>
-
-</div>
-
-<!-- ERROR POPUP -->
-{% if error %}
-<div class="popup">
-    <span class="error">{{ error }}</span>
-</div>
-{% endif %}
-
-<!-- SUCCESS POPUP + REDIRECT -->
-{% if success %}
-<div class="popup">
-    <span class="success">{{ success }}</span>
-</div>
-
-<script>
-    // redirect after 2 seconds using Django URL system
-    setTimeout(() => {
-        window.location.href = "{% url 'login' %}";
-    }, 2000);
-</script>
-{% endif %}
-
-<script>
-    // auto hide popup after 3 seconds (only for error)
-    setTimeout(() => {
-        let popup = document.querySelector('.popup');
-        if (popup) {
-            popup.style.display = 'none';
-        }
-    }, 3000);
-</script>
+    <script>
+        // auto hide popup after 3 seconds (only for error)
+        setTimeout(() => {
+            let popup = document.querySelector('.popup');
+            if (popup) { popup.style.display = 'none'; }
+        }, 3000);
+    </script>
 
 </body>
 </html>

@@ -1,0 +1,87 @@
+<!-- templates/edit_candidate.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Candidate</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 0;
+    }
+
+    h2 {
+        text-align: center;
+        color: #333;
+        margin-top: 30px;
+    }
+
+    form {
+        background: #ffffff;
+        width: 350px;
+        margin: 40px auto;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    input:focus, select:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        background: #55a468;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #218838;
+    }
+
+    select option {
+        padding: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h2>Edit Candidate</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="candidate_name" value="{{ candidate.candidate_name }}" required><br><br>
+
+    <select name="election">
+        {% for e in elections %}
+            <option value="{{ e.election_id }}"
+                {% if e.election_id == candidate.election.election_id %}selected{% endif %}>
+                {{ e.election_name }}
+            </option>
+        {% endfor %}
+    </select><br><br>
+
+    <button type="submit">Update</button>
+</form>
+
+</body>
+</html>
