@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<<<<<<< HEAD
 <html>
 <head>
     <title>Election Results</title>
@@ -35,7 +34,7 @@
             margin: 0;
         }
 
-        /* 🏆 WINNER BOX */
+        /* WINNER BOX */
         .winner-box {
             background-color: #d4edda;
             padding: 12px;
@@ -51,7 +50,7 @@
         table {
             margin: 30px auto;
             border-collapse: collapse;
-            width: 60%;
+            width: 70%;
             background-color: white;
             box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
         }
@@ -70,95 +69,31 @@
         tr:hover {
             background-color: #f1f1f1;
         }
+
+        .total-box {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
     </style>
-=======
-
-<html>
-<head>
-    <title>View Results</title>
-
-```
-<style>
-    body {
-        font-family: Arial;
-        background: #f4f6f9;
-        margin: 0;
-    }
-
-    .header {
-        background: #2c3e50;
-        color: white;
-        padding: 15px;
-        text-align: center;
-    }
-
-    .container {
-        width: 70%;
-        margin: 40px auto;
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    th, td {
-        padding: 12px;
-        border-bottom: 1px solid #ddd;
-        text-align: center;
-    }
-
-    th {
-        background: #17a2b8;
-        color: white;
-    }
-
-    .total-box {
-        margin-top: 20px;
-        font-size: 18px;
-        font-weight: bold;
-        text-align: center;
-    }
-
-    .back-btn {
-        margin-top: 20px;
-        padding: 10px 20px;
-        background: #2c3e50;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    .back-btn:hover {
-        background: #1a252f;
-    }
-</style>
-```
-
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 </head>
 
 <body>
 
-<<<<<<< HEAD
 <!-- HEADER -->
 <div class="header">
     <a href="{% url 'dashboard' %}" class="back">←</a>
     <h2>Election Results</h2>
 </div>
 
-<!-- ✅ WINNER DISPLAY -->
+<!-- WINNER -->
 {% if winner %}
 <div class="winner-box">
     <h3>🏆 Winner: {{ winner.candidate__candidate_name }}</h3>
 </div>
 {% endif %}
 
+<!-- TABLE -->
 <table>
 <tr>
     <th>Candidate</th>
@@ -177,44 +112,10 @@
 {% endfor %}
 </table>
 
-</body>
-</html>
-=======
-<div class="header">
-    <h2>Election Results</h2>
-</div>
-
-<div class="container">
-
-```
-<table>
-    <tr>
-        <th>Candidate</th>
-        <th>Votes</th>
-        <th>Total Voters</th>
-    </tr>
-
-    {% for r in results %}
-    <tr>
-        <td>{{ r.candidate__candidate_name }}</td>
-        <td>{{ r.total_votes }}</td>
-        <td>{{ total_voters }}</td>
-    </tr>
-    {% endfor %}
-
-</table>
-
+<!-- TOTAL -->
 <div class="total-box">
     Total People Voted: {{ total_voters }}
 </div>
 
-<button class="back-btn" onclick="window.location.href='/dashboard/'">
-    Back
-</button>
-```
-
-</div>
-
 </body>
 </html>
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
