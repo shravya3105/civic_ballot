@@ -328,3 +328,159 @@ def view_votes(request):
 def logout_view(request):
     request.session.flush()
     return redirect('login')
+
+# RESULT DECLARATION
+def declare_results(request):
+    results = Vote.objects.values('candidate__candidate_name')\
+        .annotate(total_votes=Count('candidate'))\
+        .order_by('-total_votes')
+
+    winner = results[0] if results else None
+
+    return render(request, 'declare_results.html', {
+        'results': results,
+        'winner': winner
+    })
+#vote
+def view_votes(request):
+    votes = Vote.objects.select_related('candidate').all()
+
+    # Statistics
+    results = Vote.objects.values('candidate__candidate_name')\
+        .annotate(total_votes=Count('candidate'))
+
+    total_votes = sum(r['total_votes'] for r in results)
+
+    for r in results:
+        if total_votes > 0:
+            r['percentage'] = round((r['total_votes'] / total_votes) * 100, 2)
+        else:
+            r['percentage'] = 0
+
+    return render(request, 'view_votes.html', {
+        'votes': votes,
+        'results': results,
+        'total_votes': total_votes
+    })
+#------user view vote-------------
+def view_result(request):
+    results = Vote.objects.values('candidate__candidate_name') \
+        .annotate(total_votes=Count('id'))
+
+    # ✅ total voters (overall count)
+    total_voters = Vote.objects.count()
+
+    return render(request, 'view_result.html', {
+        'results': results,
+        'total_voters': total_voters
+    })
+# ---------- VOTER_MGT ----------------
+def voter_mgt(request):
+    voters = Voter.objects.all()
+    return render(request, 'voter_mgt.html', {'voters': voters})
+
+    # ---------------- CANDIDATE MANAGEMENT ----------------
+
+# View + Add Candidate
+def add_candidate(request):
+    elections = Election.objects.all()
+    candidates = Candidate.objects.select_related('election').all()
+
+    if request.method == "POST":
+        name = request.POST.get('candidate_name')
+        election_id = request.POST.get('election')
+        election = Election.objects.get(election_id=election_id)
+
+        Candidate.objects.create(
+            candidate_name=name,
+            election=election
+        )
+
+        return redirect('add_candidate')
+
+    return render(request, 'candidate_mgt/c_add.html', {
+        'candidates': candidates,
+        'elections': elections
+    })
+
+
+# Edit Candidate
+def edit_candidate(request, id):
+    candidate = get_object_or_404(Candidate, candidate_id=id)
+    elections = Election.objects.all()
+
+    if request.method == "POST":
+        candidate.candidate_name = request.POST.get('candidate_name')
+        candidate.election_name = request.POST.get('election_name')
+        election_id = request.POST.get('election')
+
+        candidate.election = Election.objects.get(election_id=election_id)
+        candidate.save()
+
+        return redirect('add_candidate')
+
+    return render(request, 'candidate_mgt/c_edit.html', {
+        'candidate': candidate,
+        'elections': elections
+    })
+
+
+# Delete Candidate
+def delete_candidate(request, id):
+    candidate = get_object_or_404(Candidate, candidate_id=id)
+    candidate.delete()
+    return redirect('add_candidate')
+
+def profile(request):
+    voter_id = request.session.get('user_id')   # assuming login stores this
+    if not voter_id:
+        return redirect('login')
+
+    try:
+        voter = Voter.objects.get(voter_id=voter_id)
+    except Voter.DoesNotExist:
+        return redirect('login')
+
+    if request.method == 'POST':
+        voter.name = request.POST.get('name')
+        voter.email = request.POST.get('email')
+        voter.mobile = request.POST.get('mobile')
+        voter.address = request.POST.get('address')
+        voter.save()
+
+        return redirect('/profile/?success=1')
+
+    return render(request, 'settings/profile.html', {'voter': voter})
+
+def change_password(request):
+    voter_id = request.session.get('user_id')
+    voter = Voter.objects.get(voter_id=voter_id)
+
+    if request.method == 'POST':
+        old_password = request.POST.get('old_password')
+        new_password = request.POST.get('new_password')
+
+        if voter.password == old_password:
+            voter.password = new_password
+            voter.save()
+            return redirect('/change-password/?success=1')
+        else:
+            return render(request, 'settings/change_pass.html', {'error': 'Wrong old password'})
+
+    return render(request, 'settings/change_pass.html')
+
+def forgot_password(request):
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        new_password = request.POST.get('new_password')
+
+        voter = Voter.objects.filter(email=email).first()
+
+        if voter:
+            voter.password = new_password
+            voter.save()
+            return redirect('/forgot-password/?success=1')
+        else:
+            return render(request, 'settings/forgot_pass.html', {'error': 'Email not found'})
+
+    return render(request, 'settings/forgot_pass.html')

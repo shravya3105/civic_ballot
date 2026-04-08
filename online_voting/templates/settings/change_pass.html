@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Change Password</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .container {
+            width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #344a85;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #525eb9;
+        }
+
+        .error {
+            color: rgb(220, 36, 36);
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+<div class="header">
+    <a href="/dashboard/" class="back">←</a>
+</div>
+    <div class="container">
+
+        <h2>Change Password</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Old Password:</label>
+            <input type="password" name="old_password" required>
+
+            <label>New Password:</label>
+            <input type="password" name="new_password" required>
+
+            <button type="submit">Change Password</button>
+            <br>
+            <div style="text-align:center; margin-top:10px;">
+                <a href="{% url 'forgot_password' %}" style="text-decoration:none;color:#bf3e3e; font-size:15px;">
+                    Forgot Password?</a>
+            </div>
+        </form>
+{% if request.GET.success %}
+<p style="color:green; text-align:center;">
+     Password changed successfully
+</p>
+</div>
+{% endif %}
+
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+
+
+    </div>
+</body>
+
+</html>

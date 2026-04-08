@@ -90,7 +90,7 @@
 
     <!-- VOTING -->
     <div class="menu-btn">
-        <button onclick="toggleVoting()">Voting ▼</button>
+        <button onclick="toggleVoting()">Voting </button>
 
         <div id="votingDropdown" class="dropdown">
 
@@ -125,8 +125,20 @@
 
     <!-- SETTINGS -->
     <div class="menu-btn">
-        <button>Settings</button>
+    <button onclick="toggleSettings()">Settings</button>
+
+    <div id="settingsDropdown" class="dropdown">
+
+        <div class="dropdown-item" onclick="openProfile()">
+            Profile Management
+        </div>
+
+        <div class="dropdown-item" onclick="openChangePassword()">
+            Change Password
+        </div>
+
     </div>
+</div>
 
     <!-- LOGOUT -->
     <div class="menu-btn">
@@ -149,6 +161,17 @@ function toggleElection(event) {
 
 function openVoting(electionId) {
     window.location.href = "/voting/" + electionId + "/";
+}
+function toggleSettings() {
+    document.getElementById("settingsDropdown").classList.toggle("show");
+}
+
+function openProfile() {
+    window.location.href = "/profile/";
+}
+
+function openChangePassword() {
+    window.location.href = "/change-password/";
 }
 </script>
 
