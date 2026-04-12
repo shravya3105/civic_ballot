@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 <!-- templates/view_voters.html -->
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 <!DOCTYPE html>
 <html>
 
@@ -10,7 +7,6 @@
 
     <style>
         body {
-<<<<<<< HEAD
             font-family: 'Segoe UI';
             margin: 0;
             background: #f4f6f9;
@@ -48,7 +44,6 @@
         }
 
         th, td {
-=======
             font-family: Arial;
         }
 
@@ -60,7 +55,6 @@
 
         th,
         td {
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
             padding: 10px;
             border: 1px solid black;
             text-align: center;
@@ -78,37 +72,27 @@
             border-radius: 5px;
             font-weight: bold;
             background: #3f5c79;
-<<<<<<< HEAD
             cursor: pointer;
-=======
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
         }
 
         .voted {
             background-color: green;
-<<<<<<< HEAD
             padding: 4px 8px;
             color: white;
             border-radius: 5px;
-=======
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
         }
 
         .not-voted {
             background-color: red;
-<<<<<<< HEAD
             padding: 4px 8px;
             color: white;
             border-radius: 5px;
-=======
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
         }
     </style>
 </head>
 
 <body>
 
-<<<<<<< HEAD
     <!-- HEADER -->
     <div class="header">
         <a href="{% url 'admin_dashboard' %}" class="back">←</a>
@@ -116,10 +100,8 @@
     </div>
 
     <!-- TABLE -->
-=======
     <h2 style="text-align:center;">Registered Voter Management</h2>
 
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
     <table>
         <tr>
             <th>Name</th>
@@ -129,12 +111,9 @@
             <th>Voting Status</th>
         </tr>
 
-<<<<<<< HEAD
         {% for item in voter_data %}
         {% with voter=item.voter %}
-=======
         {% for voter in voters %}
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
         <tr>
             <td>{{ voter.name }}</td>
             <td>{{ voter.mobile }}</td>
@@ -147,22 +126,18 @@
                 </button>
 
                 <div id="status-{{ voter.voter_id }}" style="display:none; margin-top:5px;">
-<<<<<<< HEAD
                     {% if item.has_voted %}
                         <span class="voted">Voted</span>
                     {% else %}
                         <span class="not-voted">Not Voted</span>
-=======
                     {% if voter.voter_status %}
                     <span class="voted">Voted</span>
                     {% else %}
                     <span class="not-voted">Not Voted</span>
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
                     {% endif %}
                 </div>
             </td>
         </tr>
-<<<<<<< HEAD
         {% endwith %}
         {% endfor %}
     </table>
@@ -171,7 +146,6 @@
         function showStatus(voterId) {
             var element = document.getElementById("status-" + voterId);
             element.style.display = element.style.display === "none" ? "block" : "none";
-=======
         {% endfor %}
 
     </table>
@@ -184,13 +158,8 @@
             } else {
                 element.style.display = "none";
             }
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
         }
     </script>
 
 </body>
-<<<<<<< HEAD
-=======
-
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 </html>

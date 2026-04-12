@@ -1,12 +1,8 @@
-<<<<<<< HEAD
-=======
 <!----to add candidate-->
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 <!DOCTYPE html>
 <html>
 <head>
     <title>Candidate Management</title>
-<<<<<<< HEAD
 
     <style>
     body {
@@ -43,7 +39,6 @@
         padding: 20px;
     }
 
-=======
     <style>
     body {
         font-family: Arial, sans-serif;
@@ -57,7 +52,6 @@
         text-align: center;
     }
 
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
     form {
         background: white;
         padding: 20px;
@@ -123,7 +117,6 @@
     hr {
         width: 80%;
         margin: 30px auto;
-<<<<<<< HEAD
     }
 
     .edit {
@@ -139,25 +132,10 @@
     }
 
     .del:hover {
-=======
-
-    }
-    .edit {
-        color:#1a89ab;
-    }
-    .edit:hover{
-        color:rgb(68, 49, 216);
-    }
-    .del{
-        color:rgb(194, 87, 87);
-    }
-    .del:hover{
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
         color:rgb(255, 44, 44);
     }
 </style>
 </head>
-<<<<<<< HEAD
 
 <body>
 
@@ -212,53 +190,6 @@
     </table>
 
 </div>
-=======
-<body>
-
-<h2>Add Candidate</h2>
-
-<form method="POST">
-    {% csrf_token %}
-    <input type="text" name="candidate_name" placeholder="Candidate Name" required><br><br>
-    
-
-    <select name="election" required>
-        <option value="">Select Election</option>
-        {% for e in elections %}
-            <option value="{{ e.election_id }}">{{ e.election_name }}</option>
-        {% endfor %}
-    </select><br><br>
-
-    <button type="submit">Add Candidate</button>
-</form>
-
-<hr>
-
-<h2>Candidate List</h2>
-
-<table border="1">
-    <tr>
-        <th>Candidate ID</th>
-        <th>Name</th>
-        <th>Election name</th>
-        <th>Action</th>
-    </tr>
-
-    {% for c in candidates %}
-    <tr>
-        <td>{{ c.candidate_id }}</td>
-        <td>{{ c.candidate_name }}</td>
-        <td>{{ c.election.election_name }}</td>
-
-        <td>
-            <a href="{% url 'edit_candidate' c.candidate_id %}" class="edit">Edit</a>
-            |
-            <a href="{% url 'delete_candidate' c.candidate_id %}" class="del" onclick="return confirm('Are you sure you want delete?')">Delete</a>
-        </td>
-    </tr>
-    {% endfor %}
-</table>
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 
 </body>
 </html>

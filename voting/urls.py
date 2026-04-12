@@ -13,20 +13,6 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),              # USER
     path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),  # ADMIN
     path('election-management/', views.election_management, name='election_management'),
-<<<<<<< HEAD
-=======
-   
-    # ---------------- VOTING ----------------
-    #path('voting/<int:election_id>/', views.voting_page, name='voting'),
-
-     # ---------------- VOTER_MGT ----------------
-    path('voter-management/', views.voter_mgt, name='voter_mgt'),
-
-    # ---------------- CANDIDATE MANAGEMENT ----------------
-path('add-candidate/', views.add_candidate, name='add_candidate'),
-path('edit-candidate/<str:id>/', views.edit_candidate, name='edit_candidate'),
-path('delete-candidate/<str:id>/', views.delete_candidate, name='delete_candidate'),
->>>>>>> deed1e812bde4ed46791dcd48b0fc4c30b7cd5c4
 
     # ---------------- VOTING ----------------
     path('voting/', views.voting_page, name='voting_page_all'),
