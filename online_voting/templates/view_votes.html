@@ -55,6 +55,20 @@
             max-width: 100%;
             margin-top: 20px;
         }
+
+        .back-btn {
+            margin-top: 25px;
+            padding: 10px 20px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            background: #1a252f;
+        }
     </style>
 </head>
 
@@ -73,6 +87,11 @@
 
     <!-- Chart -->
     <canvas id="myChart"></canvas>
+
+    <!-- Back Button -->
+    <button class="back-btn" onclick="window.location.href='{% url 'admin_dashboard' %}'">
+        Back
+    </button>
 
 </div>
 

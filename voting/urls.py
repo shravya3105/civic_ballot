@@ -10,8 +10,8 @@ urlpatterns = [
     path('admin_login/', views.admin_login, name='admin_login'),
 
     # ---------------- DASHBOARD ----------------
-    path('dashboard/', views.dashboard, name='dashboard'),              # USER
-    path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),  # ADMIN
+    path('dashboard/', views.dashboard, name='dashboard'),
+    path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('election-management/', views.election_management, name='election_management'),
 
     # ---------------- VOTING ----------------
@@ -19,12 +19,11 @@ urlpatterns = [
     path('voting/<str:election_id>/', views.voting_page, name='voting_page'),
 
     # ---------------- USER RESULTS ----------------
-    path('view-result/', views.view_result, name='view_result'),   # ✅ FIX ADDED
+    path('view-result/', views.view_result, name='view_result'),
 
     # ---------------- ADMIN RESULTS ----------------
     path('view-votes/', views.view_votes, name='view_votes'),
     path('result-declaration/', views.declare_results, name='declare_results'),
-    path('results/', views.declare_results, name='results'),
 
     # ---------------- VOTER MANAGEMENT ----------------
     path('voter-management/', views.voter_mgt, name='voter_mgt'),
@@ -37,11 +36,8 @@ urlpatterns = [
     # ---------------- LOGOUT ----------------
     path('logout/', views.logout_view, name='logout'),
 
-    #-----------------View result & Result Declaration
-    path('declare-results/', views.declare_results, name='declare_results'),
-    path('view-votes/', views.view_votes, name='view_votes'),
-    
-#---------User's view result
-    path('view-result/', views.view_result, name='view_result'),
-    
+#--setting-----    
+     path('profile/', views.profile, name='profile'),
+    path('change-password/', views.change_password, name='change_password'),
+    path('forgot-password/', views.forgot_password, name='forgot_password'),
 ]

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+        .container {
+            width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #254970;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #476a90;
+        }
+
+        
+    </style>
+
+</head>
+<body>
+<div class="header">
+    <a href="/dashboard/" class="back">←</a>
+</div>
+<div class="container">
+
+    <h2>Profile Management</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Name:</label>
+        <input type="text" name="name" value="{{ voter.name }}" required>
+
+        <label>Email:</label>
+        <input type="email" name="email" value="{{ voter.email }}" required>
+
+        <label>Mobile:</label>
+        <input type="text" name="mobile" value="{{ voter.mobile }}" required>
+
+        <label>Address:</label>
+        <input type="text" name="address" value="{{ voter.address }}" required>
+
+        <button type="submit">Update Profile</button>
+    </form>
+    {% if request.GET.success %}
+<p style="color:green; text-align:center;">
+     Profile Updated!
+</p>
+</div>
+{% endif %}
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -34,7 +35,7 @@
             margin: 0;
         }
 
-        /* 🏆 WINNER BOX */
+        /* WINNER BOX */
         .winner-box {
             background-color: #d4edda;
             padding: 12px;
@@ -50,7 +51,7 @@
         table {
             margin: 30px auto;
             border-collapse: collapse;
-            width: 60%;
+            width: 70%;
             background-color: white;
             box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
         }
@@ -69,6 +70,12 @@
         tr:hover {
             background-color: #f1f1f1;
         }
+
+        .total-box {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
     </style>
 </head>
 
@@ -80,13 +87,14 @@
     <h2>Election Results</h2>
 </div>
 
-<!-- ✅ WINNER DISPLAY -->
+<!-- WINNER -->
 {% if winner %}
 <div class="winner-box">
     <h3>🏆 Winner: {{ winner.candidate__candidate_name }}</h3>
 </div>
 {% endif %}
 
+<!-- TABLE -->
 <table>
 <tr>
     <th>Candidate</th>
@@ -104,6 +112,11 @@
 </tr>
 {% endfor %}
 </table>
+
+<!-- TOTAL -->
+<div class="total-box">
+    Total People Voted: {{ total_voters }}
+</div>
 
 </body>
 </html>

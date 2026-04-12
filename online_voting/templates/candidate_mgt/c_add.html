@@ -147,6 +147,7 @@
 
 <div class="container">
 
+    <!-- ADD CANDIDATE FORM -->
     <form method="POST">
         {% csrf_token %}
         <input type="text" name="candidate_name" placeholder="Candidate Name" required>
@@ -165,11 +166,12 @@
 
     <h2 style="text-align:center;">Candidate List</h2>
 
+    <!-- TABLE -->
     <table>
         <tr>
             <th>Candidate ID</th>
             <th>Name</th>
-            <th>Election name</th>
+            <th>Election Name</th>
             <th>Action</th>
         </tr>
 
