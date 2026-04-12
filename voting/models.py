@@ -79,6 +79,8 @@ class Candidate(models.Model):
     candidate_name = models.CharField(max_length=100)
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
+    image = models.ImageField(upload_to='candidates/', null=True, blank=True) #----add photos
+
     class Meta:
         db_table = 'candidate'
 

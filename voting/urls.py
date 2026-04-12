@@ -24,6 +24,7 @@ urlpatterns = [
     # ---------------- ADMIN RESULTS ----------------
     path('view-votes/', views.view_votes, name='view_votes'),
     path('result-declaration/', views.declare_results, name='declare_results'),
+    path('admin_dashboard/', views.admin_dashboard, name='admin_dashboard'),
 
     # ---------------- VOTER MANAGEMENT ----------------
     path('voter-management/', views.voter_mgt, name='voter_mgt'),
@@ -40,4 +41,7 @@ urlpatterns = [
      path('profile/', views.profile, name='profile'),
     path('change-password/', views.change_password, name='change_password'),
     path('forgot-password/', views.forgot_password, name='forgot_password'),
+
+
+    
 ]

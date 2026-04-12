@@ -330,17 +330,42 @@ def logout_view(request):
     return redirect('login')
 
 # RESULT DECLARATION
-def declare_results(request):
-    results = Vote.objects.values('candidate__candidate_name')\
-        .annotate(total_votes=Count('candidate'))\
-        .order_by('-total_votes')
+from django.db.models import Count
+from .models import Election, Candidate, Vote
 
-    winner = results[0] if results else None
+def declare_results(request):
+    elections = Election.objects.all()
+    final_results = []
+
+    for election in elections:
+        candidates = Candidate.objects.filter(election=election)
+
+        candidate_list = []
+
+        for candidate in candidates:
+            vote_count = Vote.objects.filter(candidate=candidate).count()
+
+            candidate_list.append({
+                'candidate': candidate,
+                'votes': vote_count
+            })
+
+        # find winner for this election
+        winner = None
+        if candidate_list:
+            winner = max(candidate_list, key=lambda x: x['votes'])
+
+        final_results.append({
+            'election': election,
+            'candidates': candidate_list,
+            'winner': winner
+        })
 
     return render(request, 'declare_results.html', {
-        'results': results,
-        'winner': winner
+        'results': final_results
     })
+
+
 #vote
 def view_votes(request):
     votes = Vote.objects.select_related('candidate').all()
