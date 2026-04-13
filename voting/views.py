@@ -272,20 +272,37 @@ def voting_page(request, election_id=None):
 
 
 # ---------------- USER RESULTS ----------------
+from django.db.models import Count
+
 def view_result(request):
-    if 'user_id' not in request.session:
-        return redirect('login')
+    elections = Election.objects.all()
+    results = []
 
-    results = Vote.objects.values('candidate__candidate_name') \
-        .annotate(total_votes=Count('candidate')) \
-        .order_by('-total_votes')
+    for election in elections:
+        candidates = Candidate.objects.filter(election=election)
 
-    winner = results[0] if results else None
+        candidate_data = []
+        total_votes = 0
 
-    return render(request, 'view_result.html', {
-        'results': results,
-        'winner': winner
-    })
+        for candidate in candidates:
+            votes = Vote.objects.filter(candidate=candidate).count()
+            total_votes += votes
+
+            candidate_data.append({
+                'candidate': candidate,
+                'votes': votes
+            })
+
+        winner = max(candidate_data, key=lambda x: x['votes']) if candidate_data else None
+
+        results.append({
+            'election': election,
+            'candidates': candidate_data,
+            'winner': winner,
+            'total_votes': total_votes
+        })
+
+    return render(request, 'view_result.html', {'results': results})
 
 
 # ---------------- ADMIN RESULTS ----------------
@@ -306,22 +323,41 @@ def declare_results(request):
 
 
 # ---------------- VIEW VOTES ----------------
+from .models import Election, Candidate, Vote
+
 def view_votes(request):
-    if 'admin_id' not in request.session:
-        return redirect('login')
+    elections = Election.objects.all()
+    data = []
 
-    results = Vote.objects.values('candidate__candidate_name') \
-        .annotate(total_votes=Count('candidate'))
+    for election in elections:
+        candidates = Candidate.objects.filter(election=election)
 
-    total_votes = sum(r['total_votes'] for r in results)
+        candidate_data = []
+        labels = []
+        votes_data = []
 
-    for r in results:
-        r['percentage'] = round((r['total_votes'] / total_votes) * 100, 2) if total_votes else 0
+        for candidate in candidates:
+            vote_count = Vote.objects.filter(candidate=candidate).count()
 
-    return render(request, 'view_votes.html', {
-        'results': results,
-        'total_votes': total_votes
-    })
+            candidate_data.append({
+                'candidate': candidate,
+                'votes': vote_count
+            })
+
+            labels.append(candidate.candidate_name)
+            votes_data.append(vote_count)
+
+        winner = max(candidate_data, key=lambda x: x['votes']) if candidate_data else None
+
+        data.append({
+            'election': election,
+            'candidates': candidate_data,
+            'winner': winner,
+            'labels': labels,
+            'votes': votes_data
+        })
+
+    return render(request, 'view_votes.html', {'data': data})
 
 
 # ---------------- LOGOUT ----------------
@@ -366,39 +402,7 @@ def declare_results(request):
     })
 
 
-#vote
-def view_votes(request):
-    votes = Vote.objects.select_related('candidate').all()
 
-    # Statistics
-    results = Vote.objects.values('candidate__candidate_name')\
-        .annotate(total_votes=Count('candidate'))
-
-    total_votes = sum(r['total_votes'] for r in results)
-
-    for r in results:
-        if total_votes > 0:
-            r['percentage'] = round((r['total_votes'] / total_votes) * 100, 2)
-        else:
-            r['percentage'] = 0
-
-    return render(request, 'view_votes.html', {
-        'votes': votes,
-        'results': results,
-        'total_votes': total_votes
-    })
-#------user view vote-------------
-def view_result(request):
-    results = Vote.objects.values('candidate__candidate_name') \
-        .annotate(total_votes=Count('id'))
-
-    # ✅ total voters (overall count)
-    total_voters = Vote.objects.count()
-
-    return render(request, 'view_result.html', {
-        'results': results,
-        'total_voters': total_voters
-    })
 # ---------- VOTER_MGT ----------------
 def voter_mgt(request):
     voters = Voter.objects.all()

@@ -1,152 +1,162 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>View Results</title>
+    <title>Admin Votes & Statistics</title>
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         body {
-            font-family: 'Segoe UI';
+            font-family: Arial;
             background: #f4f6f9;
             margin: 0;
         }
 
-        /* HEADER */
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            padding: 15px 25px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            position: relative;
-        }
-
-        .back {
-            position: absolute;
-            left: 20px;
-            font-size: 22px;
-            text-decoration: none;
-            color: #2c3e50;
-        }
-
-        .header h2 {
-            margin: 0;
-        }
-
-        /* CONTAINER */
-        .container {
-            width: 70%;
-            margin: 40px auto;
+        header {
             background: white;
             padding: 20px;
-            border-radius: 10px;
             text-align: center;
-            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
-        h3 {
-            margin-bottom: 20px;
-        }
-
-        canvas {
-            max-width: 100%;
-            margin-top: 20px;
+        .container {
+            width: 80%;
+            margin: auto;
         }
 
         .back-btn {
-            margin-top: 25px;
-            padding: 10px 20px;
-            background: #2c3e50;
+            display: inline-block;
+            margin: 20px 0;
+            padding: 10px 15px;
+            background: #007bff;
             color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
+            text-decoration: none;
+            border-radius: 6px;
         }
 
         .back-btn:hover {
-            background: #1a252f;
+            background: #0056b3;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .winner {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #28a745;
+        }
+
+        .candidate {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .candidate img {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .total {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        canvas {
+            margin-top: 15px;
         }
     </style>
 </head>
-
 <body>
 
-<!-- HEADER -->
-<div class="header">
-    <a href="{% url 'admin_dashboard' %}" class="back">←</a>
-    <h2>Election Results</h2>
-</div>
+<header>
+    📊 Admin Vote Statistics
+</header>
 
 <div class="container">
 
-    <!-- Total voters -->
-    <h3>Total Voters: {{ total_voters }}</h3>
+    <!-- 🔙 BACK BUTTON -->
+    <a href="{% url 'admin_dashboard' %}" class="back-btn">⬅ Back</a>
 
-    <!-- Chart -->
-    <canvas id="myChart"></canvas>
+    {% for election in data %}
 
-    <!-- Back Button -->
-    <button class="back-btn" onclick="window.location.href='{% url 'admin_dashboard' %}'">
-        Back
-    </button>
+    <div class="box">
+
+        <!-- Election Name -->
+        <h2>{{ election.election.name }}</h2>
+
+        <!-- Total Votes -->
+        <p class="total">Total Votes: {{ election.total_votes }}</p>
+
+        <!-- Winner -->
+        <div class="winner">
+            <h3>🏆 Winner</h3>
+
+            {% if election.winner %}
+                <div class="candidate">
+                    {% if election.winner.candidate.image %}
+                        <img src="{{ election.winner.candidate.image.url }}">
+                    {% endif %}
+                    <div>
+                        <strong>{{ election.winner.candidate.candidate_name }}</strong><br>
+                        Votes: {{ election.winner.votes }}
+                    </div>
+                </div>
+            {% else %}
+                <p>No winner</p>
+            {% endif %}
+        </div>
+
+        <!-- All Candidates -->
+        <h3>All Candidates</h3>
+
+        {% for c in election.candidates %}
+            <div class="candidate">
+                {% if c.candidate.image %}
+                    <img src="{{ c.candidate.image.url }}">
+                {% endif %}
+                <div>
+                    {{ c.candidate.candidate_name }} — Votes: {{ c.votes }}
+                </div>
+            </div>
+        {% endfor %}
+
+        <!-- Graph -->
+        <canvas id="chart{{ forloop.counter }}"></canvas>
+
+        <script>
+            new Chart(document.getElementById('chart{{ forloop.counter }}'), {
+                type: 'bar',
+                data: {
+                    labels: {{ election.labels|safe }},
+                    datasets: [{
+                        label: 'Votes',
+                        data: {{ election.votes|safe }},
+                        borderWidth: 1
+                    }]
+                }
+            });
+        </script>
+
+    </div>
+
+    {% endfor %}
 
 </div>
-
-<script>
-    // Candidate Names
-    const labels = [
-        {% for r in results %}
-            "{{ r.candidate__candidate_name }}",
-        {% endfor %}
-    ];
-
-    // Votes Data
-    const data = [
-        {% for r in results %}
-            {{ r.total_votes }},
-        {% endfor %}
-    ];
-
-    const ctx = document.getElementById('myChart');
-
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Votes',
-                data: data,
-                backgroundColor: [
-                    '#3498db',
-                    '#e74c3c',
-                    '#2ecc71',
-                    '#f1c40f',
-                    '#9b59b6'
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: true
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        stepSize: 1
-                    }
-                }
-            }
-        }
-    });
-</script>
 
 </body>
 </html>
