@@ -347,38 +347,39 @@ def voting_page(request, election_id=None):
 
 
 # ---------------- USER RESULTS ----------------
-from django.db.models import Count
+from django.shortcuts import render
+from .models import Election, Candidate, Vote
+
 
 def view_result(request):
     elections = Election.objects.all()
-    results = []
+    data = []
 
     for election in elections:
         candidates = Candidate.objects.filter(election=election)
 
-        candidate_data = []
-        total_votes = 0
+        candidate_list = []
 
         for candidate in candidates:
-            votes = Vote.objects.filter(candidate=candidate).count()
-            total_votes += votes
+            vote_count = Vote.objects.filter(candidate=candidate).count()
 
-            candidate_data.append({
-                'candidate': candidate,
-                'votes': votes
+            candidate_list.append({
+                'name': candidate.voter.name,   # ✅ from voter table
+                'image': candidate.voter.profile_image,  # ✅ image from voter
+                'votes': vote_count
             })
 
-        winner = max(candidate_data, key=lambda x: x['votes']) if candidate_data else None
+        winner = None
+        if candidate_list:
+            winner = max(candidate_list, key=lambda x: x['votes'])
 
-        results.append({
-            'election': election,
-            'candidates': candidate_data,
-            'winner': winner,
-            'total_votes': total_votes
+        data.append({
+            'election': election.election_name,
+            'candidates': candidate_list,
+            'winner': winner
         })
 
-    return render(request, 'view_result.html', {'results': results})
-
+    return render(request, 'view_result.html', {'data': data})
 
 # ---------------- ADMIN RESULTS ----------------
 def declare_results(request):
@@ -398,43 +399,52 @@ def declare_results(request):
 
 
 # ---------------- VIEW VOTES ----------------
+from django.shortcuts import render
+from .models import Vote, Election
+from django.db.models import Count
+
+
 def view_votes(request):
+
     elections = Election.objects.all()
     data = []
 
-    for election in elections:
-        candidates = Candidate.objects.filter(election=election)
+    for e in elections:
+        results = Vote.objects.filter(election=e) \
+            .values(
+                'candidate__candidate_id',
+                'candidate__voter__name',
+                'candidate__voter__profile_image'
+            ) \
+            .annotate(total=Count('vote_id')) \
+            .order_by('-total')
 
-        candidate_data = []
+        candidates = []
         labels = []
-        votes_data = []
+        values = []
 
-        for candidate in candidates:
-            vote_count = Vote.objects.filter(candidate=candidate).count()
-
-            candidate_data.append({
-                'candidate': candidate,
-                'votes': vote_count
+        for r in results:
+            candidates.append({
+                'id': r['candidate__candidate_id'],
+                'name': r['candidate__voter__name'],
+                'votes': r['total'],
+                'image': r['candidate__voter__profile_image']
             })
 
-            # ✅ FIXED HERE (NO candidate_name)
-            labels.append(candidate.voter.name)
-            votes_data.append(vote_count)
+            labels.append(r['candidate__candidate_id'])
+            values.append(r['total'])
 
-        winner = max(candidate_data, key=lambda x: x['votes']) if candidate_data else None
+        winner = candidates[0] if candidates else None
 
         data.append({
-            'election': election,
-            'candidates': candidate_data,
+            'election': e.election_name,
+            'candidates': candidates,
             'winner': winner,
             'labels': labels,
-            'votes': votes_data
+            'values': values
         })
 
     return render(request, 'view_votes.html', {'data': data})
-    
-
-            
 
 
 # ---------------- LOGOUT ----------------
@@ -442,13 +452,14 @@ def logout_view(request):
     request.session.flush()
     return redirect('login')
 
-# RESULT DECLARATION
-from django.db.models import Count
+#------------------- RESULT DECLARATION-------------------------------
+from django.shortcuts import render
 from .models import Election, Candidate, Vote
+
 
 def declare_results(request):
     elections = Election.objects.all()
-    final_results = []
+    data = []
 
     for election in elections:
         candidates = Candidate.objects.filter(election=election)
@@ -459,26 +470,24 @@ def declare_results(request):
             vote_count = Vote.objects.filter(candidate=candidate).count()
 
             candidate_list.append({
-                'candidate': candidate,
+                'name': candidate.voter.name,   # from voter table
+                'image': candidate.voter.profile_image,
                 'votes': vote_count
             })
 
-        # find winner for this election
         winner = None
         if candidate_list:
             winner = max(candidate_list, key=lambda x: x['votes'])
 
-        final_results.append({
-            'election': election,
+        data.append({
+            'election': election.election_name,
             'candidates': candidate_list,
             'winner': winner
         })
 
-    return render(request, 'declare_results.html', {
-        'results': final_results
-    })
+    return render(request, 'declare_results.html', {'data': data})
 
-
+#---------Profile--------------------------
 def profile(request):
     voter_id = request.session.get('user_id')   # assuming login stores this
     if not voter_id:

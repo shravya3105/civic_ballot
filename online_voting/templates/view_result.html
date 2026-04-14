@@ -10,128 +10,141 @@
             margin: 0;
         }
 
+        /* HEADER */
         header {
-            background: #e9ecef;
+            background: #3b4a5a;
+            color: white;
             padding: 20px;
+            font-size: 24px;
+            position: relative;
+        }
+
+        /* ✅ ARROW BACK BUTTON */
+        .back-arrow {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            font-size: 26px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .back-arrow:hover {
+            opacity: 0.7;
+        }
+
+        .title {
             text-align: center;
-            font-size: 28px;
-            font-weight: bold;
         }
 
         .container {
             padding: 30px;
         }
 
-        .back-btn {
-            padding: 10px 20px;
-            background: #4a76d1;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-        }
-
+        /* CARD */
         .card {
             background: white;
-            margin-top: 20px;
+            border-radius: 15px;
             padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        .candidate {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 12px 0;
-        }
-
-        .left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .candidate img {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
+        /* WINNER */
         .winner {
-            margin-top: 15px;
             background: #d4edda;
             padding: 10px;
             border-radius: 6px;
-            color: green;
+            margin-top: 10px;
             font-weight: bold;
         }
 
-        .no-data {
-            text-align: center;
-            margin-top: 50px;
-            background: #fff3cd;
-            padding: 20px;
-            border-radius: 10px;
+        /* CANDIDATE ROW */
+        .candidate {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* IMAGE */
+        .candidate img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 20px;
+        }
+
+        /* NO IMAGE */
+        .no-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 12px;
         }
     </style>
 </head>
 
 <body>
 
-<header>🏆 Election Results</header>
+<header>
+    <!-- ✅ BACK ARROW -->
+    <a href="{% url 'dashboard' %}" class="back-arrow">←</a>
+
+    <!-- TITLE -->
+    <div class="title">🏆 Election Results</div>
+</header>
 
 <div class="container">
 
-    <a href="{% url 'dashboard' %}" class="back-btn">⬅ Back</a>
+    {% if data %}
 
-    {% if results %}
+        {% for item in data %}
 
-        {% for data in results %}
         <div class="card">
 
-            <!-- Election Name -->
-            <h2>{{ data.election.election_name }}</h2>
+            <h2>{{ item.election }}</h2>
 
-            <!-- Candidates -->
-            {% for c in data.candidates %}
-            <div class="candidate">
-
-                <div class="left">
-
-                    <!-- ✅ IMAGE LOGIC -->
-                    {% if c.candidate.image %}
-                        <img src="{{ c.candidate.image.url }}">
-                    {% else %}
-                        <img src="https://via.placeholder.com/50">
-                    {% endif %}
-
-                    <span>{{ c.candidate.candidate_name }}</span>
-                </div>
-
-                <span>{{ c.votes }} votes</span>
-
-            </div>
-            {% endfor %}
-
-            <!-- Winner -->
+            <!-- WINNER -->
             <div class="winner">
                 Winner:
-                {% if data.winner %}
-                    {{ data.winner.candidate.candidate_name }}
+                {% if item.winner %}
+                    {{ item.winner.name }} ({{ item.winner.votes }} votes)
                 {% else %}
                     No winner yet
                 {% endif %}
             </div>
 
+            <!-- CANDIDATES -->
+            {% for c in item.candidates %}
+            <div class="candidate">
+
+                {% if c.image %}
+                    <img src="{{ c.image.url }}">
+                {% else %}
+                    <div class="no-img">No Image</div>
+                {% endif %}
+
+                <div>
+                    <strong>{{ c.name }}</strong><br>
+                    Votes: {{ c.votes }}
+                </div>
+
+            </div>
+            {% endfor %}
+
         </div>
+
         {% endfor %}
 
     {% else %}
-        <div class="no-data">
-            <h2>⚠️ No Results Available</h2>
-            <p>No votes have been cast yet.</p>
-        </div>
+        <h3>No results available</h3>
     {% endif %}
 
 </div>

@@ -1,162 +1,228 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Admin Votes & Statistics</title>
+<title>View Votes</title>
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f9;
-            margin: 0;
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6f9;
+    margin: 0;
+}
+
+/* HEADER */
+.header {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.menu-icon {
+    position: absolute;
+    left: 20px;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* SIDEBAR */
+.sidebar {
+            width: 250px;
+            height: calc(100vh - 60px);
+            background: #2c3e50;
+            position: fixed;
+            top: 60px;
+            left: -250px;
+            transition: 0.3s;
+            overflow-y: auto;
         }
 
-        header {
-            background: white;
-            padding: 20px;
-            text-align: center;
-            font-size: 28px;
-            font-weight: bold;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
+        .sidebar.show { left: 0; }
 
-        .container {
-            width: 80%;
-            margin: auto;
-        }
-
-        .back-btn {
-            display: inline-block;
-            margin: 20px 0;
-            padding: 10px 15px;
-            background: #007bff;
+        .sidebar a {
+            display: block;
             color: white;
+            padding: 12px 20px;
             text-decoration: none;
-            border-radius: 6px;
         }
 
-        .back-btn:hover {
-            background: #0056b3;
+        .sidebar a:hover { background: #34495e; }
+        .dropdown-content {
+            display: none;
+            background: #34495e;
         }
 
-        .box {
-            background: white;
-            padding: 20px;
-            margin-bottom: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        .dropdown:hover .dropdown-content {
+            display: block;
         }
+         .container { margin-top: 80px; }
+        form {
+            background:white; width:350px; margin:20px auto;
+            padding:20px; border-radius:10px;
+        }
+        select, button {
+            width:100%; padding:10px; margin-top:10px;
+        }
+        button{
+            background:#3f5c79;
+            color:#dce7f3;
+        }
+        button:hover{
+            background:#aecae6;
+            color:#566e86
+        }
+        table {
+            width:80%; margin:20px auto; border-collapse:collapse;
+            background:white;
+        }
+        th, td { padding:10px; text-align:center; }
+        th { background:#3f5c79; color:white; }
 
-        .winner {
-            background: #d4edda;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            border: 1px solid #28a745;
-        }
+/* CARD */
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
 
-        .candidate {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
+/* WINNER */
+.winner {
+    background: #d4edda;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+}
 
-        .candidate img {
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            margin-right: 15px;
-            object-fit: cover;
-        }
+/* CANDIDATE */
+.candidate {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+}
 
-        .total {
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+.candidate img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-right: 15px;
+}
 
-        canvas {
-            margin-top: 15px;
-        }
-    </style>
+.no-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+}
+</style>
 </head>
+
 <body>
 
-<header>
-    📊 Admin Vote Statistics
-</header>
+<!-- HEADER -->
+<div class="header">
+    <span class="menu-icon" onclick="toggleSidebar()">☰</span>
+    <h3>View Votes</h3>
+</div>
 
-<div class="container">
+<!-- SIDEBAR -->
+<div id="sidebar" class="sidebar">
 
-    <!-- 🔙 BACK BUTTON -->
-    <a href="{% url 'admin_dashboard' %}" class="back-btn">⬅ Back</a>
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
 
-    {% for election in data %}
-
-    <div class="box">
-
-        <!-- Election Name -->
-        <h2>{{ election.election.name }}</h2>
-
-        <!-- Total Votes -->
-        <p class="total">Total Votes: {{ election.total_votes }}</p>
-
-        <!-- Winner -->
-        <div class="winner">
-            <h3>🏆 Winner</h3>
-
-            {% if election.winner %}
-                <div class="candidate">
-                    {% if election.winner.candidate.image %}
-                        <img src="{{ election.winner.candidate.image.url }}">
-                    {% endif %}
-                    <div>
-                        <strong>{{ election.winner.candidate.candidate_name }}</strong><br>
-                        Votes: {{ election.winner.votes }}
-                    </div>
-                </div>
-            {% else %}
-                <p>No winner</p>
-            {% endif %}
+    <div class="dropdown">
+        <a>Election Management ▾</a>
+        <div class="dropdown-content">
+            <a href="{% url 'election_management' %}?action=create">Create Election</a>
+            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
         </div>
-
-        <!-- All Candidates -->
-        <h3>All Candidates</h3>
-
-        {% for c in election.candidates %}
-            <div class="candidate">
-                {% if c.candidate.image %}
-                    <img src="{{ c.candidate.image.url }}">
-                {% endif %}
-                <div>
-                    {{ c.candidate.candidate_name }} — Votes: {{ c.votes }}
-                </div>
-            </div>
-        {% endfor %}
-
-        <!-- Graph -->
-        <canvas id="chart{{ forloop.counter }}"></canvas>
-
-        <script>
-            new Chart(document.getElementById('chart{{ forloop.counter }}'), {
-                type: 'bar',
-                data: {
-                    labels: {{ election.labels|safe }},
-                    datasets: [{
-                        label: 'Votes',
-                        data: {{ election.votes|safe }},
-                        borderWidth: 1
-                    }]
-                }
-            });
-        </script>
-
     </div>
 
-    {% endfor %}
+    <a href="{% url 'voter_mgt' %}">Voter Management</a>
+    <div class="dropdown">
+        <a>Candidate Management ▾</a>
+        <div class="dropdown-content">
+           <a href="{% url 'add_candidate' %}"> add</a>
+            <a href="{% url 'candidate_list' %}">view</a>
+        </div>
+    </div>
+    <a href="{% url 'declare_results' %}">Result Declaration</a>
+    <a href="{% url 'view_votes' %}">View Votes & Stats</a>
+    <a href="{% url 'logout' %}">Logout</a>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+{% for item in data %}
+<div class="card">
+
+<h2>{{ item.election }}</h2>
+
+<div class="winner">
+Winner:
+{% if item.winner %}
+{{ item.winner.name }} ({{ item.winner.votes }} votes)
+{% else %}
+No winner
+{% endif %}
+</div>
+
+{% for c in item.candidates %}
+<div class="candidate">
+
+{% if c.image %}
+<img src="/media/{{ c.image }}">
+{% else %}
+<div class="no-img">N/A</div>
+{% endif %}
+
+<div>
+<strong>{{ c.name }}</strong><br>
+Votes: {{ c.votes }}
+</div>
 
 </div>
+{% endfor %}
+
+<!-- GRAPH -->
+<canvas id="chart{{ forloop.counter }}"></canvas>
+
+<script>
+new Chart(document.getElementById("chart{{ forloop.counter }}"), {
+    type: 'bar',
+    data: {
+        labels: {{ item.labels|safe }},
+        datasets: [{
+            label: 'Votes',
+            data: {{ item.values|safe }}
+        }]
+    }
+});
+</script>
+
+</div>
+{% endfor %}
+
+</div>
+
+<script>
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+}
+</script>
 
 </body>
 </html>

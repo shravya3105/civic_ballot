@@ -85,6 +85,9 @@ class Candidate(models.Model):
 
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
+
+
+
     class Meta:
         db_table = 'candidate'
 
