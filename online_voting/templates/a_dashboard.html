@@ -60,6 +60,37 @@
             background: #34495e;
         }
 
+        /* DROPDOWN */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-btn {
+            display: block;
+            color: white;
+            padding: 12px 20px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .dropdown-btn:hover {
+            background: #34495e;
+        }
+
+        .dropdown-content {
+            display: none;
+            background: #34495e;
+        }
+
+        .dropdown-content a {
+            padding-left: 40px;
+            font-size: 14px;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
         /* MAIN AREA */
         .main {
             margin-left: 250px;
@@ -138,7 +169,16 @@
         <h2>Admin Panel</h2>
     </div>
 
-    <a href="{% url 'election_management' %}?action=create">Election Management</a>
+    <!-- ✅ UPDATED DROPDOWN -->
+    <div class="dropdown">
+        <a class="dropdown-btn">Election Management ▾</a>
+
+        <div class="dropdown-content">
+            <a href="{% url 'election_management' %}?action=create">Create</a>
+            <a href="{% url 'election_management' %}?action=edit">Edit</a>
+        </div>
+    </div>
+
     <a href="{% url 'voter_mgt' %}">Voter Management</a>
     <a href="{% url 'add_candidate' %}">Candidate Management</a>
     <a href="{% url 'declare_results' %}">Result Declaration</a>

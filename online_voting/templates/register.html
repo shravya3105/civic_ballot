@@ -16,7 +16,6 @@
             min-height: 100vh;
         }
 
-        /* HEADER FIXED TOP */
         .header {
             display: flex;
             align-items: center;
@@ -24,15 +23,13 @@
             background: white;
             padding: 15px 25px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            width: 100%;
             position: fixed;
+            width: 100%;
             top: 0;
-            z-index: 1000;
         }
 
         .header-left {
             display: flex;
-            align-items: center;
             gap: 10px;
         }
 
@@ -40,178 +37,141 @@
             font-size: 22px;
             text-decoration: none;
             color: #2c3e50;
-            background: white;
             padding: 5px 10px;
-            border-radius: 6px;
             border: 1px solid #ccc;
-            transition: all 0.2s ease;
-        }
-
-        .header a:hover {
-            background: #e6f4ea;
-            border-color: #28a745;
+            border-radius: 6px;
         }
 
         .header h2 {
-            margin: 0;
-            font-size: 20px;
             color: #28a745;
-            text-align: center;
             flex: 1;
+            text-align: center;
         }
 
-        /* CENTER CONTENT */
         .content {
-            flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding-top: 80px; /* space for fixed header */
+            flex: 1;
+            padding-top: 80px;
         }
 
-        /* CARD (PHONE SHAPE) */
         .card {
             width: 350px;
             background: white;
-            padding: 30px 25px;
-            border-radius: 35px; /* rounded like a phone */
+            padding: 30px;
+            border-radius: 35px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        .card h2 {
-            text-align: center;
-            margin-bottom: 25px;
-            color: #28a745;
-        }
-
-        /* INPUT FIELDS */
-        input[type="text"],
-        input[type="email"],
-        input[type="password"] {
-            width: 100%;
-            padding: 12px 15px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 25px; /* pill shaped */
-            box-sizing: border-box;
-            transition: all 0.3s ease;
-            background: transparent; /* remove background */
-        }
-
-        input[type="text"]:hover,
-        input[type="email"]:hover,
-        input[type="password"]:hover,
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="password"]:focus {
-            border-color: #28a745;
-            box-shadow: 0 0 5px rgba(40,167,69,0.3);
-        }
-
-        /* REGISTER BUTTON */
-        button[type="submit"] {
+        input, input[type="file"] {
             width: 100%;
             padding: 12px;
-            margin-top: 15px;
-            border: none;
-            border-radius: 25px; /* pill shaped */
-            background-color: #28a745;
+            margin: 10px 0;
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            background: transparent;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 25px;
+            background: #28a745;
             color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
+            border: none;
+            margin-top: 10px;
         }
 
-        button[type="submit"]:hover {
-            background-color: #218838;
+        .preview img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: none;
+            margin-top: 10px;
         }
 
-        /* POPUPS */
         .popup {
             position: fixed;
             top: 20px;
             left: 50%;
             transform: translateX(-50%);
             background: white;
-            padding: 15px 25px;
+            padding: 15px;
             border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.2);
-            z-index: 9999;
-            min-width: 250px;
-            text-align: center;
-            animation: slideDown 0.4s ease;
         }
 
-        .popup .error { color: red; font-weight: bold; }
-        .popup .success { color: green; font-weight: bold; }
-
-        @keyframes slideDown {
-            from { top: -50px; opacity: 0; }
-            to { top: 20px; opacity: 1; }
-        }
+        .error { color: red; }
+        .success { color: green; }
     </style>
 </head>
 
 <body>
 
-    <!-- HEADER WITH GO BACK AND REFRESH -->
-    <div class="header">
-        <div class="header-left">
-            <a href="{% url 'login' %}">←</a>
-            <a href="">⟳</a>
-        </div>
-        <h2>Welcome! Let’s Create Your Account</h2>
-        <div></div>
+<div class="header">
+    <div class="header-left">
+        <a href="{% url 'login' %}">←</a>
+        <a href="" onclick="location.reload()">⟳</a>
     </div>
+    <h2>Welcome! Let’s Create Your Account</h2>
+    <div></div>
+</div>
 
-    <!-- CENTERED CARD -->
-    <div class="content">
-        <div class="card">
-            <form method="POST" autocomplete="off">
-                {% csrf_token %}
+<div class="content">
+    <div class="card">
 
-                <!-- HIDDEN INPUTS TO BLOCK BROWSER AUTOFILL -->
-                <input type="text" style="display:none">
-                <input type="password" style="display:none">
+        <!-- UPDATED FORM -->
+        <form method="POST" enctype="multipart/form-data" autocomplete="off">
+            {% csrf_token %}
 
-                <input type="text" name="name" placeholder="Name" autocomplete="off" required>
-                <input type="text" name="mobile" placeholder="Mobile" autocomplete="off" required>
-                <input type="email" name="email" placeholder="Email" autocomplete="new-email" required>
-                <input type="password" name="password" placeholder="Password" autocomplete="new-password" required>
-                <input type="text" name="address" placeholder="Address" autocomplete="off" required>
+            <!-- fake fields to block autofill -->
+            <input type="text" name="fakeuser" style="display:none">
+            <input type="password" name="fakepass" style="display:none">
 
-                <button type="submit">Register</button>
-            </form>
-        </div>
+            <input type="text" name="name" placeholder="Name" required>
+            <input type="text" name="mobile" placeholder="Mobile" required>
+
+            <!-- UPDATED -->
+            <input type="email" name="user_email" placeholder="Email" autocomplete="off" required>
+
+            <!-- UPDATED -->
+            <input type="password" name="user_password" placeholder="Password" autocomplete="new-password" required>
+
+            <input type="text" name="address" placeholder="Address" required>
+
+            <!-- IMAGE -->
+            <input type="file" name="profile_image" accept="image/*" onchange="previewImage(event)">
+
+            <div class="preview">
+                <img id="preview">
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+
     </div>
+</div>
 
-    <!-- ERROR POPUP -->
-    {% if error %}
-    <div class="popup">
-        <span class="error">{{ error }}</span>
-    </div>
-    {% endif %}
+{% if error %}
+<div class="popup"><span class="error">{{ error }}</span></div>
+{% endif %}
 
-    <!-- SUCCESS POPUP + REDIRECT -->
-    {% if success %}
-    <div class="popup">
-        <span class="success">{{ success }}</span>
-    </div>
-    <script>
-        setTimeout(() => {
-            window.location.href = "{% url 'login' %}";
-        }, 2000);
-    </script>
-    {% endif %}
+{% if success %}
+<div class="popup"><span class="success">{{ success }}</span></div>
+<script>
+    setTimeout(() => {
+        window.location.href = "{% url 'login' %}";
+    }, 2000);
+</script>
+{% endif %}
 
-    <script>
-        // auto hide popup after 3 seconds (only for error)
-        setTimeout(() => {
-            let popup = document.querySelector('.popup');
-            if (popup) { popup.style.display = 'none'; }
-        }, 3000);
-    </script>
+<script>
+function previewImage(event) {
+    let img = document.getElementById('preview');
+    img.src = URL.createObjectURL(event.target.files[0]);
+    img.style.display = 'block';
+}
+</script>
 
 </body>
 </html>

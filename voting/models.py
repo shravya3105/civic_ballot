@@ -3,13 +3,14 @@ from django.db import models
 
 # ---------------- VOTER ----------------
 class Voter(models.Model):
-    voter_id = models.CharField(max_length=10, primary_key=True, blank=True)  # ✅ PRIMARY KEY
+    voter_id = models.CharField(max_length=10, primary_key=True, blank=True)
     name = models.CharField(max_length=30)
     mobile = models.CharField(max_length=10)
     email = models.EmailField(unique=True)
     password = models.CharField(max_length=50)
     address = models.CharField(max_length=100)
     voter_status = models.IntegerField(default=0)
+    profile_image = models.ImageField(upload_to='voters/', null=True, blank=True)
 
     class Meta:
         db_table = 'voter'
@@ -50,8 +51,11 @@ class Election(models.Model):
     election_id = models.CharField(primary_key=True, max_length=10, blank=True)
     election_name = models.CharField(max_length=100)
     election_type = models.CharField(max_length=50, default="General")
-    start_date = models.DateField()
-    end_date = models.DateField()
+
+    # ✅ UPDATED FIELDS
+    date = models.DateField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
 
     class Meta:
         db_table = 'election'

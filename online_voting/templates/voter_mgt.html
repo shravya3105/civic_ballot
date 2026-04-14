@@ -1,4 +1,3 @@
-<!-- templates/view_voters.html -->
 <!DOCTYPE html>
 <html>
 
@@ -12,7 +11,6 @@
             background: #f4f6f9;
         }
 
-        /* HEADER */
         .header {
             display: flex;
             align-items: center;
@@ -31,11 +29,6 @@
             color: #2c3e50;
         }
 
-        .header h2 {
-            margin: 0;
-        }
-
-        /* TABLE */
         table {
             width: 80%;
             margin: 40px auto;
@@ -51,30 +44,29 @@
 
         th {
             background-color: #3f5c79;
-            color: #fff;
+            color: white;
         }
 
         .status_btn {
             padding: 6px 12px;
+            background: #3f5c79;
             color: white;
             border: none;
             border-radius: 5px;
-            font-weight: bold;
-            background: #3f5c79;
             cursor: pointer;
         }
 
         .voted {
-            background-color: green;
-            padding: 4px 8px;
+            background: green;
             color: white;
+            padding: 4px 8px;
             border-radius: 5px;
         }
 
         .not-voted {
-            background-color: red;
-            padding: 4px 8px;
+            background: red;
             color: white;
+            padding: 4px 8px;
             border-radius: 5px;
         }
     </style>
@@ -82,58 +74,51 @@
 
 <body>
 
-    <!-- HEADER -->
-    <div class="header">
-        <a href="{% url 'admin_dashboard' %}" class="back">←</a>
-        <h2>Registered Voter Management</h2>
-    </div>
+<div class="header">
+    <a href="{% url 'admin_dashboard' %}" class="back">←</a>
+    <h2>Registered Voter Management</h2>
+</div>
 
-    <!-- TABLE -->
-    <table>
-        <tr>
-            <th>Name</th>
-            <th>Mobile</th>
-            <th>Email</th>
-            <th>Address</th>
-            <th>Voting Status</th>
-        </tr>
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Mobile</th>
+        <th>Email</th>
+        <th>Address</th>
+        <th>Voting Status</th>
+    </tr>
 
-        {% for item in voter_data %}
-        <tr>
-            <td>{{ item.voter.name }}</td>
-            <td>{{ item.voter.mobile }}</td>
-            <td>{{ item.voter.email }}</td>
-            <td>{{ item.voter.address }}</td>
+    {% for item in voter_data %}
+    <tr>
+        <td>{{ item.voter.name }}</td>
+        <td>{{ item.voter.mobile }}</td>
+        <td>{{ item.voter.email }}</td>
+        <td>{{ item.voter.address }}</td>
 
-            <td>
-                <button class="status_btn" onclick="showStatus('{{ item.voter.voter_id }}')">
-                    Check Status
-                </button>
+        <td>
+            <button class="status_btn" onclick="showStatus('{{ item.voter.voter_id }}')">
+                Check Status
+            </button>
 
-                <div id="status-{{ item.voter.voter_id }}" style="display:none; margin-top:5px;">
-                    {% if item.has_voted %}
-                        <span class="voted">Voted</span>
-                    {% else %}
-                        <span class="not-voted">Not Voted</span>
-                    {% if voter.voter_status %}
+            <div id="status-{{ item.voter.voter_id }}" style="display:none; margin-top:5px;">
+                {% if item.has_voted %}
                     <span class="voted">Voted</span>
-                    {% else %}
+                {% else %}
                     <span class="not-voted">Not Voted</span>
-                    {% endif %}
-                </div>
-            </td>
-        </tr>
-        {% endwith %}
-        {% endfor %}
-    </table>
+                {% endif %}
+            </div>
+        </td>
+    </tr>
+    {% endfor %}
 
-    <script>
-        function showStatus(voterId) {
-            var element = document.getElementById("status-" + voterId);
-            element.style.display =
-                element.style.display === "none" ? "block" : "none";
-        }
-    </script>
+</table>
+
+<script>
+function showStatus(voterId) {
+    var element = document.getElementById("status-" + voterId);
+    element.style.display = (element.style.display === "none") ? "block" : "none";
+}
+</script>
 
 </body>
 </html>

@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import Voter, Admin, Election, Candidate, Vote
 import re
 from django.db.models import Count
+from datetime import datetime
+from datetime import date
 
 
 # ---------------- LOGIN PAGE ----------------
@@ -14,10 +16,14 @@ def register(request):
     if request.method == "POST":
         name = request.POST['name']
         mobile = request.POST['mobile']
-        email = request.POST['email']
-        password = request.POST['password']
+        email = request.POST['user_email']          # ✅ updated
+        password = request.POST['user_password']    # ✅ updated
         address = request.POST['address']
 
+        # ✅ get image
+        profile_image = request.FILES.get('profile_image')
+
+        # validations (same as before)
         if not name.isalpha():
             return render(request, "register.html", {"error": "Name must contain only letters"})
         if not mobile.isdigit() or len(mobile) != 10:
@@ -31,17 +37,21 @@ def register(request):
         if Voter.objects.filter(mobile=mobile).exists():
             return render(request, "register.html", {"error": "Mobile already exists"})
 
+        # ✅ save with image
         Voter.objects.create(
             name=name,
             mobile=mobile,
             email=email,
             password=password,
-            address=address
+            address=address,
+            profile_image=profile_image
         )
 
         return render(request, "register.html", {"success": "Registered Successfully"})
 
     return render(request, "register.html")
+
+        
 
 
 # ---------------- USER LOGIN ----------------
@@ -104,40 +114,75 @@ def admin_dashboard(request):
 
 
 # ---------------- ELECTION MANAGEMENT ----------------
+
 def election_management(request):
     if 'admin_id' not in request.session:
         return redirect('login')
 
     action = request.GET.get('action', 'create')
     elections = Election.objects.all()
-    selected_id = request.GET.get('id')
-
-    if action == 'edit' and selected_id:
-        elections = Election.objects.filter(election_id=selected_id)
 
     if request.method == "POST":
 
+        # ---------------- CREATE ----------------
         if 'submit' in request.POST:
+            name = request.POST.get('name')
+            type_ = request.POST.get('type')
+            election_date = request.POST.get('date')
+            start_time = request.POST.get('start_time')
+            end_time = request.POST.get('end_time')
+
+            # ✅ BACKEND VALIDATION (no past date allowed)
+            if election_date and election_date < str(date.today()):
+                return render(request, 'election_management.html', {
+                    'error': 'Past dates are not allowed',
+                    'elections': elections,
+                    'action': action
+                })
+
             Election.objects.create(
-                election_name=request.POST.get('name'),
-                election_type=request.POST.get('type'),
-                start_date=request.POST.get('start_date'),
-                end_date=request.POST.get('end_date')
+                election_name=name,
+                election_type=type_,
+                date=election_date,
+                start_time=start_time if start_time else "00:00",
+                end_time=end_time if end_time else "00:00"
             )
+
             return redirect('/election-management/?action=create')
 
+        # ---------------- UPDATE ----------------
         elif 'update' in request.POST:
             eid = request.POST.get('id')
             election = Election.objects.get(election_id=eid)
 
-            election.election_name = request.POST.get('name')
-            election.election_type = request.POST.get('type')
-            election.start_date = request.POST.get('start_date')
-            election.end_date = request.POST.get('end_date')
+            name = request.POST.get('name')
+            type_ = request.POST.get('type')
+            election_date = request.POST.get('date')
+            start_time = request.POST.get('start_time')
+            end_time = request.POST.get('end_time')
+
+            # ✅ BACKEND VALIDATION
+            if election_date and election_date < str(date.today()):
+                return render(request, 'election_management.html', {
+                    'error': 'Past dates are not allowed',
+                    'elections': elections,
+                    'action': action
+                })
+
+            election.election_name = name
+            election.election_type = type_
+            election.date = election_date
+
+            if start_time:
+                election.start_time = start_time
+            if end_time:
+                election.end_time = end_time
+
             election.save()
 
             return redirect('/election-management/?action=edit')
 
+        # ---------------- DELETE ----------------
         elif 'delete_single' in request.POST:
             eid = request.POST.get('id')
             Election.objects.filter(election_id=eid).delete()
@@ -400,13 +445,6 @@ def declare_results(request):
     return render(request, 'declare_results.html', {
         'results': final_results
     })
-
-
-
-# ---------- VOTER_MGT ----------------
-def voter_mgt(request):
-    voters = Voter.objects.all()
-    return render(request, 'voter_mgt.html', {'voters': voters})
 
     # ---------------- CANDIDATE MANAGEMENT ----------------
 
