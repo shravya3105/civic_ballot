@@ -398,8 +398,6 @@ def declare_results(request):
 
 
 # ---------------- VIEW VOTES ----------------
-from .models import Election, Candidate, Vote
-
 def view_votes(request):
     elections = Election.objects.all()
     data = []
@@ -419,7 +417,8 @@ def view_votes(request):
                 'votes': vote_count
             })
 
-            labels.append(candidate.candidate_name)
+            # ✅ FIXED HERE (NO candidate_name)
+            labels.append(candidate.voter.name)
             votes_data.append(vote_count)
 
         winner = max(candidate_data, key=lambda x: x['votes']) if candidate_data else None
@@ -433,6 +432,9 @@ def view_votes(request):
         })
 
     return render(request, 'view_votes.html', {'data': data})
+    
+
+            
 
 
 # ---------------- LOGOUT ----------------
