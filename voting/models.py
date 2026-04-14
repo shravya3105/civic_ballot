@@ -80,10 +80,10 @@ class Election(models.Model):
 # ---------------- CANDIDATE ----------------
 class Candidate(models.Model):
     candidate_id = models.CharField(primary_key=True, max_length=10, blank=True)
-    candidate_name = models.CharField(max_length=100)
-    election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
-    image = models.ImageField(upload_to='candidates/', null=True, blank=True) #----add photos
+    voter = models.OneToOneField(Voter, on_delete=models.CASCADE)
+
+    election = models.ForeignKey(Election, on_delete=models.CASCADE)
 
     class Meta:
         db_table = 'candidate'
@@ -102,7 +102,7 @@ class Candidate(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.candidate_name
+        return self.voter.name
 
 
 # ---------------- VOTE ----------------

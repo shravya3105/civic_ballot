@@ -154,13 +154,19 @@
     <div class="dropdown">
         <a>Election Management ▾</a>
         <div class="dropdown-content">
-            <a href="?action=create">Create Election</a>
-            <a href="?action=edit">Edit Election</a>
+            <a href="{% url 'election_management' %}?action=create">Create Election</a>
+            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
         </div>
     </div>
 
     <a href="{% url 'voter_mgt' %}">Voter Management</a>
-    <a href="{% url 'add_candidate' %}">Candidate Management</a>
+    <div class="dropdown">
+        <a>Candidate Management ▾</a>
+        <div class="dropdown-content">
+           <a href="{% url 'add_candidate' %}"> add</a>
+            <a href="{% url 'candidate_list' %}">view</a>
+        </div>
+    </div>
     <a href="{% url 'declare_results' %}">Result Declaration</a>
     <a href="{% url 'view_votes' %}">View Votes & Stats</a>
     <a href="{% url 'logout' %}">Logout</a>

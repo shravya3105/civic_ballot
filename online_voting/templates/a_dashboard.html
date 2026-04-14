@@ -165,7 +165,6 @@
 <div class="sidebar">
 
     <div class="sidebar-header">
-        <a href="{% url 'login' %}" class="go-back">&#8592;</a>
         <h2>Admin Panel</h2>
     </div>
 
@@ -180,7 +179,15 @@
     </div>
 
     <a href="{% url 'voter_mgt' %}">Voter Management</a>
-    <a href="{% url 'add_candidate' %}">Candidate Management</a>
+
+    <div class="dropdown">
+        <a class="dropdown-btn">Candidate Management ▾</a>
+
+        <div class="dropdown-content">
+            <a href="{% url 'add_candidate' %}"> Add</a>
+            <a href="{% url 'candidate_list' %}">View</a>
+        </div>
+    </div>
     <a href="{% url 'declare_results' %}">Result Declaration</a>
     <a href="{% url 'view_votes' %}">View Votes & Statistics</a>
     <a href="{% url 'logout' %}">Logout</a>
