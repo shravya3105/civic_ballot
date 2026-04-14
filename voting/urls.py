@@ -31,6 +31,7 @@ urlpatterns = [
 
     # ---------------- CANDIDATE MANAGEMENT ----------------
     path('add-candidate/', views.add_candidate, name='add_candidate'),
+    path('candidate-list/', views.candidate_list, name='candidate_list'),
     path('edit-candidate/<str:id>/', views.edit_candidate, name='edit_candidate'),
     path('delete-candidate/<str:id>/', views.delete_candidate, name='delete_candidate'),
 
@@ -43,5 +44,4 @@ urlpatterns = [
     path('forgot-password/', views.forgot_password, name='forgot_password'),
 
 ]
-    
 

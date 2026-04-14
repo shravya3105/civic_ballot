@@ -220,25 +220,44 @@ def add_candidate(request):
         return redirect('login')
 
     elections = Election.objects.all()
-    candidates = Candidate.objects.select_related('election').all()
+    voters = Voter.objects.exclude(candidate__isnull=False)
 
     if request.method == "POST":
-        name = request.POST.get('candidate_name')
+        voter_id = request.POST.get('voter')
         election_id = request.POST.get('election')
+
+        voter = Voter.objects.get(voter_id=voter_id)
         election = Election.objects.get(election_id=election_id)
 
+        # ✅ UPDATED CHECK
+        if Candidate.objects.filter(voter=voter).exists():
+            return render(request, 'candidate_mgt/c_add.html', {
+                'error': 'This voter is already a candidate!',
+                'elections': elections,
+                'voters': voters
+            })
+
         Candidate.objects.create(
-            candidate_name=name,
+            voter=voter,
             election=election
         )
 
-        return redirect('add_candidate')
+        return redirect('candidate_list')
 
     return render(request, 'candidate_mgt/c_add.html', {
-        'candidates': candidates,
-        'elections': elections
+        'elections': elections,
+        'voters': voters
     })
 
+def candidate_list(request):
+    if 'admin_id' not in request.session:
+        return redirect('login')
+
+    candidates = Candidate.objects.select_related('election').all()
+
+    return render(request, 'candidate_mgt/c_list.html', {
+        'candidates': candidates
+    })
 
 def edit_candidate(request, id):
     if 'admin_id' not in request.session:
@@ -246,19 +265,31 @@ def edit_candidate(request, id):
 
     candidate = get_object_or_404(Candidate, candidate_id=id)
     elections = Election.objects.all()
+    voters = Voter.objects.all()
 
     if request.method == "POST":
-        candidate.candidate_name = request.POST.get('candidate_name')
+        voter_id = request.POST.get('voter')
         election_id = request.POST.get('election')
+
+        # Update voter & election
+        candidate.voter = Voter.objects.get(voter_id=voter_id)
         candidate.election = Election.objects.get(election_id=election_id)
+
+        # ✅ HANDLE IMAGE
+        profile_image = request.FILES.get('profile_image')
+        if profile_image:
+            candidate.voter.profile_image = profile_image
+            candidate.voter.save()
+
         candidate.save()
-        return redirect('add_candidate')
+
+        return redirect('candidate_list')
 
     return render(request, 'candidate_mgt/c_edit.html', {
         'candidate': candidate,
-        'elections': elections
+        'elections': elections,
+        'voters': voters
     })
-
 
 def delete_candidate(request, id):
     if 'admin_id' not in request.session:
@@ -266,8 +297,7 @@ def delete_candidate(request, id):
 
     candidate = get_object_or_404(Candidate, candidate_id=id)
     candidate.delete()
-    return redirect('add_candidate')
-
+    return redirect('candidate_list')
 
 # ---------------- VOTING ----------------
 def voting_page(request, election_id=None):
@@ -446,57 +476,6 @@ def declare_results(request):
         'results': final_results
     })
 
-    # ---------------- CANDIDATE MANAGEMENT ----------------
-
-# View + Add Candidate
-def add_candidate(request):
-    elections = Election.objects.all()
-    candidates = Candidate.objects.select_related('election').all()
-
-    if request.method == "POST":
-        name = request.POST.get('candidate_name')
-        election_id = request.POST.get('election')
-        election = Election.objects.get(election_id=election_id)
-
-        Candidate.objects.create(
-            candidate_name=name,
-            election=election
-        )
-
-        return redirect('add_candidate')
-
-    return render(request, 'candidate_mgt/c_add.html', {
-        'candidates': candidates,
-        'elections': elections
-    })
-
-
-# Edit Candidate
-def edit_candidate(request, id):
-    candidate = get_object_or_404(Candidate, candidate_id=id)
-    elections = Election.objects.all()
-
-    if request.method == "POST":
-        candidate.candidate_name = request.POST.get('candidate_name')
-        candidate.election_name = request.POST.get('election_name')
-        election_id = request.POST.get('election')
-
-        candidate.election = Election.objects.get(election_id=election_id)
-        candidate.save()
-
-        return redirect('add_candidate')
-
-    return render(request, 'candidate_mgt/c_edit.html', {
-        'candidate': candidate,
-        'elections': elections
-    })
-
-
-# Delete Candidate
-def delete_candidate(request, id):
-    candidate = get_object_or_404(Candidate, candidate_id=id)
-    candidate.delete()
-    return redirect('add_candidate')
 
 def profile(request):
     voter_id = request.session.get('user_id')   # assuming login stores this

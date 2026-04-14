@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candidate List</title>
+
+    <style>
+    body {
+        font-family: Arial;
+        background: #f4f6f9;
+    }
+    .header {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .menu-icon {
+            position: absolute;
+            left: 20px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .refresh-btn {
+            position: absolute;
+            right: 20px;
+            font-size: 22px;
+            text-decoration: none;
+            color: #2c3e50;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            height: calc(100vh - 60px);
+            background: #2c3e50;
+            position: fixed;
+            top: 60px;
+            left: -250px;
+            transition: 0.3s;
+            overflow-y: auto;
+        }
+
+        .sidebar.show { left: 0; }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover { background: #34495e; }
+        .dropdown-content {
+            display: none;
+            background: #34495e;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+         .container { margin-top: 80px; }
+
+    table {
+        width: 80%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background: #31659d;
+        color: white;
+    }
+
+    img {
+        border-radius: 5px;
+    }
+
+    .top-btn {
+        display: block;
+        width: 200px;
+        margin: 20px auto;
+        padding: 10px;
+        background: #31659d;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+    .edit{
+        color:rgb(85, 108, 149);
+    }
+    .edit:hover{
+        color:#717198;
+    }
+    .delete{
+        color:rgb(144, 58, 58);
+    }
+    </style>
+</head>
+
+<body>
+<div class="header">
+    <span class="menu-icon" onclick="toggleSidebar()">☰</span>
+    <h2>Candidate List</h2>
+    <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
+</div>
+
+<!-- SIDEBAR (FULL ADMIN MENU RESTORED) -->
+<div id="sidebar" class="sidebar">
+
+    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+
+    <div class="dropdown">
+        <a>Election Management ▾</a>
+        <div class="dropdown-content">
+            <a href="{% url 'election_management' %}?action=create">Create Election</a>
+            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
+        </div>
+    </div>
+
+    <a href="{% url 'voter_mgt' %}">Voter Management</a>
+    <div class="dropdown">
+        <a>Candidate Management ▾</a>
+        <div class="dropdown-content">
+           <a href="{% url 'add_candidate' %}"> add</a>
+            <a href="{% url 'candidate_list' %}">view</a>
+        </div>
+    </div>
+    <a href="{% url 'declare_results' %}">Result Declaration</a>
+    <a href="{% url 'view_votes' %}">View Votes & Stats</a>
+    <a href="{% url 'logout' %}">Logout</a>
+</div>
+<div class="container">
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Election</th>
+        <th>Image</th>
+        <th>Action</th>
+    </tr>
+
+    {% for c in candidates %}
+    <tr>
+        <td>{{ c.candidate_id }}</td>
+        <td>{{ c.voter.name }}</td>   
+        <td>{{ c.election.election_name }}</td>
+
+        <td>
+            {% if c.voter.profile_image %}
+                <img src="{{ c.voter.profile_image.url }}" width="60">
+            {% else %}
+                No Image
+            {% endif %}
+        </td>
+
+        <td>
+            <a href="{% url 'edit_candidate' c.candidate_id %}" class="edit">Edit</a> |
+            <a href="{% url 'delete_candidate' c.candidate_id %}" class="delete">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+<script>
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+}
+</script>
+</body>
+</html>
