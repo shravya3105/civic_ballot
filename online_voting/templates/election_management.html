@@ -1,140 +1,161 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Election Management</title>
+<title>Election Management</title>
 
-    <style>
-        body { 
-            font-family: 'Segoe UI'; 
-            margin: 0; 
-            background: #f4f6f9; 
-        }
+<style>
+body { 
+    font-family: 'Segoe UI'; 
+    margin: 0; 
+    background: #f4f6f9; 
+}
 
-        /* HEADER */
-        .header {
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-        }
+/* HEADER */
+.header {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
 
-        .menu-icon {
-            position: absolute;
-            left: 20px;
-            font-size: 24px;
-            cursor: pointer;
-        }
+.menu-icon {
+    position: absolute;
+    left: 20px;
+    font-size: 24px;
+    cursor: pointer;
+}
 
-        .refresh-btn {
-            position: absolute;
-            right: 20px;
-            font-size: 22px;
-            text-decoration: none;
-            color: #2c3e50;
-        }
+.refresh-btn {
+    position: absolute;
+    right: 20px;
+    font-size: 22px;
+    text-decoration: none;
+    color: #2c3e50;
+}
 
-        /* SIDEBAR */
-        .sidebar {
-            width: 250px;
-            height: calc(100vh - 60px);
-            background: #2c3e50;
-            position: fixed;
-            top: 60px;
-            left: -250px;
-            transition: 0.3s;
-            overflow-y: auto;
-        }
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    height: calc(100vh - 60px);
+    background: #2c3e50;
+    position: fixed;
+    top: 60px;
+    left: -250px;
+    transition: 0.3s;
+}
 
-        .sidebar.show { left: 0; }
+.sidebar.show { left: 0; }
 
-        .sidebar a {
-            display: block;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-        }
+.sidebar a {
+    display: block;
+    color: white;
+    padding: 12px;
+    text-decoration: none;
+}
 
-        .sidebar a:hover { background: #34495e; }
+.sidebar a:hover { background: #34495e; }
 
-        .dropdown-content {
-            display: none;
-            background: #34495e;
-        }
+.dropdown-content {
+    display: none;
+    background: #34495e;
+}
 
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
+.dropdown:hover .dropdown-content { display: block; }
 
-        /* CONTENT */
-        .container { margin-top: 80px; }
+/* CONTENT */
+.container { 
+    margin-top: 100px;
+}
 
-        .card {
-            width: 75%;
-            margin: 40px auto;
-            padding: 30px;
-            background: white;
-            border-radius: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
+/* CREATE CARD */
+.card {
+    width: 400px;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
 
-        h3 {
-            text-align: center;
-            color: #2c3e50;
-        }
+/* EDIT CARD */
+.table-card {
+    width: 85%;
+    margin: 40px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 20px;
+}
 
-        label {
-            font-weight: 500;
-            display: block;
-            margin-top: 10px;
-        }
+/* LABELS */
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 500;
+}
 
-        input {
-            width: 100%;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-        }
+/* INPUT */
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
 
-        .btn {
-            padding: 8px 14px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            cursor: pointer;
-            margin-top: 10px;
-        }
+/* BUTTON */
+.btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+}
 
-        .btn-primary { background: #2c3e50; }
-        .btn-danger { background: #e74c3c; }
+.btn-primary { background: #2c3e50; }
+.btn-danger { background: #e74c3c; }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            background: white;
-        }
+/* TABLE */
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
 
-        th {
-            background: #2c3e50;
-            color: white;
-            padding: 10px;
-        }
+th {
+    background: #2c3e50;
+    color: white;
+    padding: 10px;
+}
 
-        td {
-            padding: 10px;
-            text-align: center;
-        }
+td {
+    padding: 10px;
+    text-align: center;
+}
 
-        td input {
-            width: 95%;
-        }
-    </style>
+td input {
+    width: 90%;
+}
+
+/* MESSAGES */
+.msg {
+    width: 400px;
+    margin: 10px auto;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.success { background: #d4edda; }
+.error { background: #f8d7da; }
+
+</style>
 </head>
 
 <body>
@@ -146,77 +167,87 @@
     <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
 </div>
 
-<!-- SIDEBAR (FULL ADMIN MENU RESTORED) -->
+<!-- SIDEBAR -->
 <div id="sidebar" class="sidebar">
 
-    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+<a href="{% url 'admin_dashboard' %}">Dashboard</a>
 
-    <div class="dropdown">
-        <a>Election Management ▾</a>
-        <div class="dropdown-content">
-            <a href="{% url 'election_management' %}?action=create">Create Election</a>
-            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
-        </div>
-    </div>
+<div class="dropdown">
+<a>Election Management ▾</a>
+<div class="dropdown-content">
+<a href="{% url 'election_management' %}?action=create">Create Election</a>
+<a href="{% url 'election_management' %}?action=edit">Edit Election</a>
+</div>
+</div>
 
-    <a href="{% url 'voter_mgt' %}">Voter Management</a>
-    <div class="dropdown">
-        <a>Candidate Management ▾</a>
-        <div class="dropdown-content">
-           <a href="{% url 'add_candidate' %}"> add</a>
-            <a href="{% url 'candidate_list' %}">view</a>
-        </div>
-    </div>
-    <a href="{% url 'declare_results' %}">Result Declaration</a>
-    <a href="{% url 'view_votes' %}">View Votes & Stats</a>
-    <a href="{% url 'logout' %}">Logout</a>
+<a href="{% url 'voter_mgt' %}">Voter Management</a>
+
+<div class="dropdown">
+<a>Candidate Management ▾</a>
+<div class="dropdown-content">
+<a href="{% url 'add_candidate' %}">Add</a>
+<a href="{% url 'candidate_list' %}">View</a>
+</div>
+</div>
+
+<a href="{% url 'declare_results' %}">Result Declaration</a>
+<a href="{% url 'view_votes' %}">View Votes</a>
+<a href="{% url 'logout' %}">Logout</a>
 
 </div>
 
 <div class="container">
 
+<!-- MESSAGES -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="msg {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
 <!-- CREATE -->
 {% if action == 'create' %}
 <div class="card">
-    <h3>Create Election</h3>
+<h3 style="text-align:center;">Create Election</h3>
 
-    <form method="POST">
-        {% csrf_token %}
+<form method="POST">
+{% csrf_token %}
 
-        <label>Name</label>
-        <input type="text" name="name" required>
+<label>Election Name</label>
+<input type="text" name="name" required>
 
-        <label>Type</label>
-        <input type="text" name="type" required>
+<label>Election Type</label>
+<input type="text" name="type" required>
 
-        <label>Date</label>
-        <input type="date" name="date" id="electionDate" required>
+<label>Date</label>
+<input type="date" name="date" required>
 
-        <label>Start Time</label>
-        <input type="time" name="start_time">
+<label>Start Time</label>
+<input type="time" name="start_time" required>
 
-        <label>End Time</label>
-        <input type="time" name="end_time">
+<label>End Time</label>
+<input type="time" name="end_time" required>
 
-        <button type="submit" name="submit" class="btn btn-primary">Submit</button>
-    </form>
+<button type="submit" name="submit" class="btn btn-primary" style="width:100%;">Create Election</button>
+
+</form>
 </div>
 {% endif %}
 
 <!-- EDIT -->
 {% if action == 'edit' %}
-<div class="card">
-<h3>Edit Elections</h3>
+<div class="table-card">
+<h3 style="text-align:center;">Edit Elections</h3>
 
 <table>
 <tr>
-    <th>ID</th>
-    <th>Name</th>
-    <th>Type</th>
-    <th>Date</th>
-    <th>Start</th>
-    <th>End</th>
-    <th>Action</th>
+<th>ID</th>
+<th>Name</th>
+<th>Type</th>
+<th>Date</th>
+<th>Start</th>
+<th>End</th>
+<th>Action</th>
 </tr>
 
 {% for e in elections %}
@@ -226,20 +257,15 @@
 <input type="hidden" name="id" value="{{ e.election_id }}">
 
 <td>{{ e.election_id }}</td>
-
 <td><input type="text" name="name" value="{{ e.election_name }}"></td>
-
 <td><input type="text" name="type" value="{{ e.election_type }}"></td>
-
 <td><input type="date" name="date" value="{{ e.date|date:'Y-m-d' }}"></td>
-
 <td><input type="time" name="start_time" value="{{ e.start_time|time:'H:i' }}"></td>
-
 <td><input type="time" name="end_time" value="{{ e.end_time|time:'H:i' }}"></td>
 
 <td>
-    <button type="submit" name="update" class="btn btn-primary">Update</button>
-    <button type="submit" name="delete_single" class="btn btn-danger">Delete</button>
+<button type="submit" name="update" class="btn btn-primary">Update</button>
+<button type="submit" name="delete_single" class="btn btn-danger">Delete</button>
 </td>
 
 </form>
@@ -255,15 +281,6 @@
 function toggleSidebar() {
     document.getElementById("sidebar").classList.toggle("show");
 }
-
-/* ✅ DATE VALIDATION (NO PAST DATE) */
-document.addEventListener("DOMContentLoaded", function () {
-    const dateInput = document.getElementById("electionDate");
-    if (dateInput) {
-        const today = new Date().toISOString().split("T")[0];
-        dateInput.setAttribute("min", today);
-    }
-});
 </script>
 
 </body>

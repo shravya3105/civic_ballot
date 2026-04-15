@@ -114,6 +114,7 @@ def admin_dashboard(request):
 
 
 # ---------------- ELECTION MANAGEMENT ----------------
+from django.contrib import messages
 
 def election_management(request):
     if 'admin_id' not in request.session:
@@ -124,30 +125,43 @@ def election_management(request):
 
     if request.method == "POST":
 
+        name = request.POST.get('name')
+        type_ = request.POST.get('type')
+        election_date = request.POST.get('date')
+        start_time = request.POST.get('start_time')
+        end_time = request.POST.get('end_time')
+
+        # ✅ Past date check
+        if election_date and election_date < str(date.today()):
+            messages.error(request, "Past dates are not allowed")
+            return redirect(f'/election-management/?action={action}')
+
+        # ✅ Time validation
+        if start_time and end_time and start_time >= end_time:
+            messages.error(request, "End time must be greater than start time")
+            return redirect(f'/election-management/?action={action}')
+
         # ---------------- CREATE ----------------
         if 'submit' in request.POST:
-            name = request.POST.get('name')
-            type_ = request.POST.get('type')
-            election_date = request.POST.get('date')
-            start_time = request.POST.get('start_time')
-            end_time = request.POST.get('end_time')
 
-            # ✅ BACKEND VALIDATION (no past date allowed)
-            if election_date and election_date < str(date.today()):
-                return render(request, 'election_management.html', {
-                    'error': 'Past dates are not allowed',
-                    'elections': elections,
-                    'action': action
-                })
+            # ✅ DUPLICATE CHECK
+            if Election.objects.filter(
+                date=election_date,
+                start_time=start_time,
+                end_time=end_time
+            ).exists():
+                messages.error(request, "Election already exists with same date & time!")
+                return redirect('/election-management/?action=create')
 
             Election.objects.create(
                 election_name=name,
                 election_type=type_,
                 date=election_date,
-                start_time=start_time if start_time else "00:00",
-                end_time=end_time if end_time else "00:00"
+                start_time=start_time,
+                end_time=end_time
             )
 
+            messages.success(request, "Election created successfully!")
             return redirect('/election-management/?action=create')
 
         # ---------------- UPDATE ----------------
@@ -155,43 +169,43 @@ def election_management(request):
             eid = request.POST.get('id')
             election = Election.objects.get(election_id=eid)
 
-            name = request.POST.get('name')
-            type_ = request.POST.get('type')
-            election_date = request.POST.get('date')
-            start_time = request.POST.get('start_time')
-            end_time = request.POST.get('end_time')
-
-            # ✅ BACKEND VALIDATION
-            if election_date and election_date < str(date.today()):
-                return render(request, 'election_management.html', {
-                    'error': 'Past dates are not allowed',
-                    'elections': elections,
-                    'action': action
-                })
+            # ✅ DUPLICATE CHECK (exclude current record)
+            if Election.objects.filter(
+                date=election_date,
+                start_time=start_time,
+                end_time=end_time
+            ).exclude(election_id=eid).exists():
+                messages.error(request, "Another election already exists with same date & time!")
+                return redirect('/election-management/?action=edit')
 
             election.election_name = name
             election.election_type = type_
             election.date = election_date
-
-            if start_time:
-                election.start_time = start_time
-            if end_time:
-                election.end_time = end_time
-
+            election.start_time = start_time
+            election.end_time = end_time
             election.save()
 
+            messages.success(request, "Election updated successfully!")
             return redirect('/election-management/?action=edit')
 
         # ---------------- DELETE ----------------
         elif 'delete_single' in request.POST:
             eid = request.POST.get('id')
             Election.objects.filter(election_id=eid).delete()
+
+            messages.success(request, "Election deleted successfully!")
             return redirect('/election-management/?action=edit')
 
     return render(request, 'election_management.html', {
         'elections': elections,
         'action': action
     })
+
+            
+
+        
+
+       
 
 
 # ---------------- VOTER MANAGEMENT ----------------

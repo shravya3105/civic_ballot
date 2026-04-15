@@ -35,16 +35,15 @@
             color: #2c3e50;
         }
 
-        /* CENTER */
+        /* CENTER (FIXED) */
         .content {
             flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding-top: 80px;
         }
 
-        /* CARD (same login style but GREY theme) */
+        /* CARD */
         .card {
             width: 350px;
             background: white;
@@ -69,11 +68,22 @@
             margin-bottom: 15px;
         }
 
-        /* INPUT STYLE (GREY THEME) */
+        /* LABEL STYLE */
+        label {
+            display: block;
+            text-align: left;
+            font-size: 14px;
+            color: #2c3e50;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        /* INPUT STYLE */
         input {
             width: 100%;
             padding: 12px 15px;
-            margin: 10px 0;
+            margin-bottom: 10px;
             border: 1px solid #ccc;
             border-radius: 25px;
             box-sizing: border-box;
@@ -86,7 +96,7 @@
             outline: none;
         }
 
-        /* BUTTON (GREY THEME) */
+        /* BUTTON */
         button {
             width: 100%;
             padding: 12px;
@@ -141,9 +151,16 @@
         <form method="POST">
             {% csrf_token %}
 
+            <label>Name</label>
             <input type="text" name="name" value="{{ voter.name }}" required>
+
+            <label>Email</label>
             <input type="email" name="email" value="{{ voter.email }}" required>
+
+            <label>Mobile</label>
             <input type="text" name="mobile" value="{{ voter.mobile }}" required>
+
+            <label>Address</label>
             <input type="text" name="address" value="{{ voter.address }}" required>
 
             <button type="submit">Update Profile</button>
