@@ -4,7 +4,7 @@ import re
 from django.db.models import Count
 from datetime import datetime
 from datetime import date
-
+from django.http import JsonResponse
 
 # ---------------- LOGIN PAGE ----------------
 def login_page(request):
@@ -16,11 +16,11 @@ def register(request):
     if request.method == "POST":
         name = request.POST['name']
         mobile = request.POST['mobile']
-        email = request.POST['user_email']          # ✅ updated
-        password = request.POST['user_password']    # ✅ updated
+        email = request.POST['user_email']          
+        password = request.POST['user_password']    
         address = request.POST['address']
 
-        # ✅ get image
+        # get image
         profile_image = request.FILES.get('profile_image')
 
         # validations (same as before)
@@ -37,7 +37,7 @@ def register(request):
         if Voter.objects.filter(mobile=mobile).exists():
             return render(request, "register.html", {"error": "Mobile already exists"})
 
-        # ✅ save with image
+        # save with image
         Voter.objects.create(
             name=name,
             mobile=mobile,
@@ -131,12 +131,12 @@ def election_management(request):
         start_time = request.POST.get('start_time')
         end_time = request.POST.get('end_time')
 
-        # ✅ Past date check
+        #  Past date check
         if election_date and election_date < str(date.today()):
             messages.error(request, "Past dates are not allowed")
             return redirect(f'/election-management/?action={action}')
 
-        # ✅ Time validation
+        # Time validation
         if start_time and end_time and start_time >= end_time:
             messages.error(request, "End time must be greater than start time")
             return redirect(f'/election-management/?action={action}')
@@ -144,7 +144,7 @@ def election_management(request):
         # ---------------- CREATE ----------------
         if 'submit' in request.POST:
 
-            # ✅ DUPLICATE CHECK
+            #  DUPLICATE CHECK
             if Election.objects.filter(
                 date=election_date,
                 start_time=start_time,
@@ -169,7 +169,7 @@ def election_management(request):
             eid = request.POST.get('id')
             election = Election.objects.get(election_id=eid)
 
-            # ✅ DUPLICATE CHECK (exclude current record)
+            #  DUPLICATE CHECK (exclude current record)
             if Election.objects.filter(
                 date=election_date,
                 start_time=start_time,
@@ -201,12 +201,6 @@ def election_management(request):
         'action': action
     })
 
-            
-
-        
-
-       
-
 
 # ---------------- VOTER MANAGEMENT ----------------
 def voter_mgt(request):
@@ -234,7 +228,7 @@ def add_candidate(request):
         return redirect('login')
 
     elections = Election.objects.all()
-    voters = Voter.objects.exclude(candidate__isnull=False)
+    voters = Voter.objects.all()
 
     if request.method == "POST":
         voter_id = request.POST.get('voter')
@@ -242,26 +236,48 @@ def add_candidate(request):
 
         voter = Voter.objects.get(voter_id=voter_id)
         election = Election.objects.get(election_id=election_id)
-
-        # ✅ UPDATED CHECK
-        if Candidate.objects.filter(voter=voter).exists():
-            return render(request, 'candidate_mgt/c_add.html', {
-                'error': 'This voter is already a candidate!',
-                'elections': elections,
-                'voters': voters
-            })
-
-        Candidate.objects.create(
-            voter=voter,
-            election=election
+        voters = Voter.objects.exclude(
+            candidate__election__date=election.date
         )
 
+
+        # CHECK same date restriction
+        if Candidate.objects.filter(
+            voter=voter,
+            election__date=election.date
+        ).exists():
+            messages.error(request, "Candidate already exist!")
+            return redirect('add_candidate')
+
+        Candidate.objects.create(voter=voter, election=election)
+
+        messages.success(request, "Candidate added successfully!")
         return redirect('candidate_list')
 
     return render(request, 'candidate_mgt/c_add.html', {
         'elections': elections,
         'voters': voters
     })
+
+def get_candidate(request):
+    election_id = request.GET.get('election_id')
+
+    if not election_id:
+        return JsonResponse([], safe=False)
+
+    try:
+        election = Election.objects.get(election_id=election_id)
+    except Election.DoesNotExist:
+        return JsonResponse([], safe=False)
+
+    # Filter voters (exclude already used on same date)
+    voters = Voter.objects.exclude(
+        candidate__election__date=election.date
+    )
+
+    data = list(voters.values('voter_id', 'name'))
+
+    return JsonResponse(data, safe=False)
 
 def candidate_list(request):
     if 'admin_id' not in request.session:
@@ -279,17 +295,23 @@ def edit_candidate(request, id):
 
     candidate = get_object_or_404(Candidate, candidate_id=id)
     elections = Election.objects.all()
-    voters = Voter.objects.all()
 
     if request.method == "POST":
-        voter_id = request.POST.get('voter')
         election_id = request.POST.get('election')
+        new_election = Election.objects.get(election_id=election_id)
 
-        # Update voter & election
-        candidate.voter = Voter.objects.get(voter_id=voter_id)
-        candidate.election = Election.objects.get(election_id=election_id)
+        #  CHECK same date restriction
+        if Candidate.objects.filter(
+            voter=candidate.voter,
+            election__date=new_election.date
+        ).exclude(candidate_id=candidate.candidate_id).exists():
 
-        # ✅ HANDLE IMAGE
+            messages.error(request, "Already in another election on same date!")
+            return redirect('edit_candidate', id=id)
+
+        candidate.election = new_election
+
+        # IMAGE UPDATE
         profile_image = request.FILES.get('profile_image')
         if profile_image:
             candidate.voter.profile_image = profile_image
@@ -297,12 +319,12 @@ def edit_candidate(request, id):
 
         candidate.save()
 
+        messages.success(request, "Candidate updated successfully!")
         return redirect('candidate_list')
 
     return render(request, 'candidate_mgt/c_edit.html', {
         'candidate': candidate,
-        'elections': elections,
-        'voters': voters
+        'elections': elections
     })
 
 def delete_candidate(request, id):
@@ -311,6 +333,7 @@ def delete_candidate(request, id):
 
     candidate = get_object_or_404(Candidate, candidate_id=id)
     candidate.delete()
+    messages.success(request, "Deleted successfully!")
     return redirect('candidate_list')
 
 # ---------------- VOTING ----------------
@@ -378,8 +401,8 @@ def view_result(request):
             vote_count = Vote.objects.filter(candidate=candidate).count()
 
             candidate_list.append({
-                'name': candidate.voter.name,   # ✅ from voter table
-                'image': candidate.voter.profile_image,  # ✅ image from voter
+                'name': candidate.voter.name,   
+                'image': candidate.voter.profile_image,  
                 'votes': vote_count
             })
 

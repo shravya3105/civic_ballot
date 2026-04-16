@@ -1,16 +1,21 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Edit Candidate</title>
     <style>
-        body { font-family: Arial; background:#f4f6f9; }
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+        }
+
         .header {
             height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             position: fixed;
             top: 0;
             width: 100%;
@@ -44,7 +49,9 @@
             overflow-y: auto;
         }
 
-        .sidebar.show { left: 0; }
+        .sidebar.show {
+            left: 0;
+        }
 
         .sidebar a {
             display: block;
@@ -53,7 +60,10 @@
             text-decoration: none;
         }
 
-        .sidebar a:hover { background: #34495e; }
+        .sidebar a:hover {
+            background: #34495e;
+        }
+
         .dropdown-content {
             display: none;
             background: #34495e;
@@ -62,106 +72,130 @@
         .dropdown:hover .dropdown-content {
             display: block;
         }
-         .container { margin-top: 80px; }
+
+        .container {
+            margin-top: 80px;
+        }
+
         form {
-            background:white; width:350px; margin:50px auto;
-            padding:20px; border-radius:10px;
+            background: white;
+            width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
         }
-        select, button, input {
-            width:100%; padding:10px; margin-top:10px;
+
+        select,
+        button,
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
         }
-        button{
-            background:#3f5c79;
-            color:#dce7f3;
+
+        button {
+            background: #3f5c79;
+            color: #dce7f3;
         }
-        button:hover{
-            background:#aecae6;
-            color:#566e86
+
+        button:hover {
+            background: #aecae6;
+            color: #566e86
         }
+
         img {
-            margin-top:10px;
-            border-radius:5px;
+            margin-top: 10px;
+            border-radius: 5px;
         }
+        .msg-box.error {
+    background-color: red;
+}
     </style>
 </head>
 
 <body>
     <div class="header">
-    <span class="menu-icon" onclick="toggleSidebar()">☰</span>
-    <h2>Edit Candidate</h2>
-    <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
-</div>
-
-<!-- SIDEBAR (FULL ADMIN MENU RESTORED) -->
-<div id="sidebar" class="sidebar">
-
-    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
-
-    <div class="dropdown">
-        <a>Election Management ▾</a>
-        <div class="dropdown-content">
-            <a href="{% url 'election_management' %}?action=create">Create Election</a>
-            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
-        </div>
+        <span class="menu-icon" onclick="toggleSidebar()">☰</span>
+        <h2>Edit Candidate</h2>
+        <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
     </div>
 
-    <a href="{% url 'voter_mgt' %}">Voter Management</a>
-    <div class="dropdown">
-        <a>Candidate Management ▾</a>
-        <div class="dropdown-content">
-           <a href="{% url 'add_candidate' %}"> add</a>
-            <a href="{% url 'candidate_list' %}">view</a>
+    <!-- SIDEBAR (FULL ADMIN MENU RESTORED) -->
+    <div id="sidebar" class="sidebar">
+
+        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+
+        <div class="dropdown">
+            <a>Election Management ▾</a>
+            <div class="dropdown-content">
+                <a href="{% url 'election_management' %}?action=create">Create Election</a>
+                <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
+            </div>
         </div>
+
+        <a href="{% url 'voter_mgt' %}">Voter Management</a>
+        <div class="dropdown">
+            <a>Candidate Management ▾</a>
+            <div class="dropdown-content">
+                <a href="{% url 'add_candidate' %}"> add</a>
+                <a href="{% url 'candidate_list' %}">view</a>
+            </div>
+        </div>
+        <a href="{% url 'declare_results' %}">Result Declaration</a>
+        <a href="{% url 'view_votes' %}">View Votes & Stats</a>
+        <a href="{% url 'logout' %}">Logout</a>
     </div>
-    <a href="{% url 'declare_results' %}">Result Declaration</a>
-    <a href="{% url 'view_votes' %}">View Votes & Stats</a>
-    <a href="{% url 'logout' %}">Logout</a>
-</div>
 
-<div class="container">
+    <div class="container">
 
-<form method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
 
-    <!-- VOTER -->
-    <label>Select Voter</label>
-    <select name="voter" required>
-        {% for v in voters %}
-            <option value="{{ v.voter_id }}"
-                {% if v.voter_id == candidate.voter.voter_id %}selected{% endif %}>
-                {{ v.name }} ({{ v.voter_id }})
-            </option>
-        {% endfor %}
-    </select>
+            <!-- VOTER -->
+            <label>Candidate name</label>
+            <input type="text" value="{{ candidate.voter.name }} ({{ candidate.voter.voter_id }})" readonly>
 
-    <!-- ELECTION -->
-    <label>Select Election</label>
-    <select name="election" required>
-        {% for e in elections %}
-            <option value="{{ e.election_id }}"
-                {% if e.election_id == candidate.election.election_id %}selected{% endif %}>
-                {{ e.election_name }}
-            </option>
-        {% endfor %}
-    </select>
+            <!-- ELECTION -->
+            <label>Select Election</label>
+            <select name="election" required>
+                {% for e in elections %}
+                <option value="{{ e.election_id }}" {% if e.election_id == candidate.election.election_id %}selected{% endif %}>
+                    {{ e.election_name }}
+                </option>
+                {% endfor %}
+            </select>
 
-    <!-- CURRENT IMAGE -->
-    {% if candidate.voter.profile_image %}
-        <label>Current Image</label>
-        <img src="{{ candidate.voter.profile_image.url }}" width="100">
-    {% endif %}
+            <!-- CURRENT IMAGE -->
+            {% if candidate.voter.profile_image %}
+            <label>Current Image</label>
+            <img src="{{ candidate.voter.profile_image.url }}" width="100">
+            {% endif %}
 
-    <!-- NEW IMAGE -->
-    <label>Upload New Image</label>
-    <input type="file" name="profile_image">
+            <!-- NEW IMAGE -->
+            <label>Upload New Image</label>
+            <input type="file" name="profile_image">
 
-    <button type="submit">Update Candidate</button>
-</form>
-</div>
-<script>
-function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("show");
-}
-</script>
+            <button type="submit">Update Candidate</button>
+            {% if messages %}
+    {% for message in messages %}
+        <div class="msg-box" style="text-align:center; padding:10px; margin:10px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+        </form>
+    </div>
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("show");
+        }
+        setTimeout(function() {
+        let messages = document.querySelectorAll(".msg-box");
+        messages.forEach(function(msg) {
+            msg.style.display = "none";
+        });
+    }, 3000);
+    </script>
 </body>
+
 </html>

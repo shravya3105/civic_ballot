@@ -110,6 +110,7 @@
     .delete{
         color:rgb(144, 58, 58);
     }
+    
     </style>
 </head>
 
@@ -146,7 +147,13 @@
     <a href="{% url 'logout' %}">Logout</a>
 </div>
 <div class="container">
-
+{% if messages %}
+    {% for message in messages %}
+        <div class="msg-box" style="text-align:center;color:green; padding:10px; margin:10px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
 <table>
     <tr>
         <th>ID</th>
@@ -182,6 +189,12 @@
 function toggleSidebar() {
     document.getElementById("sidebar").classList.toggle("show");
 }
+    setTimeout(function() {
+        let messages = document.querySelectorAll(".msg-box");
+        messages.forEach(function(msg) {
+            msg.style.display = "none";
+        });
+    }, 3000);
 </script>
 </body>
 </html>

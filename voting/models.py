@@ -1,4 +1,6 @@
 from django.db import models
+from django.core.exceptions import ValidationError
+from django.db.models import UniqueConstraint
 
 
 # ---------------- VOTER ----------------
@@ -52,7 +54,7 @@ class Election(models.Model):
     election_name = models.CharField(max_length=100)
     election_type = models.CharField(max_length=50, default="General")
 
-    # ✅ UPDATED FIELDS
+    #  UPDATED FIELDS
     date = models.DateField()
     start_time = models.TimeField()
     end_time = models.TimeField()
@@ -78,20 +80,38 @@ class Election(models.Model):
 
 
 # ---------------- CANDIDATE ----------------
+from django.db import models
+from django.core.exceptions import ValidationError
+from django.db.models import UniqueConstraint
+
 class Candidate(models.Model):
     candidate_id = models.CharField(primary_key=True, max_length=10, blank=True)
 
-    voter = models.OneToOneField(Voter, on_delete=models.CASCADE)
-
+    voter = models.ForeignKey(Voter, on_delete=models.CASCADE)
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
-
-
-
 
     class Meta:
         db_table = 'candidate'
+        constraints = [
+            UniqueConstraint(fields=['voter', 'election'], name='unique_candidate_per_election')
+        ]
+
+    def clean(self):
+        existing = Candidate.objects.filter(
+            voter=self.voter,
+            election__date=self.election.date
+        ).exclude(pk=self.pk)
+
+        if existing.exists():
+            raise ValidationError(
+                "This voter is already a candidate in another election on the same date."
+            )
 
     def save(self, *args, **kwargs):
+        # ✅ Run all validations
+        self.full_clean()
+
+        # ✅ AUTO-GENERATE ID
         if not self.candidate_id:
             last = Candidate.objects.order_by('-candidate_id').first()
 
@@ -102,11 +122,11 @@ class Candidate(models.Model):
 
             self.candidate_id = f"CAN{number}"
 
+        # ✅ Save to DB
         super().save(*args, **kwargs)
 
     def __str__(self):
         return self.voter.name
-
 
 # ---------------- VOTE ----------------
 class Vote(models.Model):

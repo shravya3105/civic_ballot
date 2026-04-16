@@ -85,6 +85,9 @@
         }
         th, td { padding:10px; text-align:center; }
         th { background:#3f5c79; color:white; }
+.msg-box.error {
+    background-color: red;
+}
     </style>
 </head>
 
@@ -130,27 +133,72 @@
     <p style="color:red; text-align:center;">{{ error }}</p>
 {% endif %}
 
-    <select name="voter" required>
-        <option value="">Select Candidate</option>
-        {% for v in voters %}
-            <option value="{{ v.voter_id }}">{{ v.voter_id }} - {{ v.name }}</option>
-        {% endfor %}
-    </select>
-
-    <select name="election" required>
+<select name="election" id="election" required>
         <option value="">Select Election</option>
         {% for e in elections %}
-            <option value="{{ e.election_id }}">{{ e.election_name }}</option>
+            <option value="{{ e.election_id }}">{{ e.election_name }}({{e.date}})</option>
         {% endfor %}
     </select>
+    <select name="voter" id="voter" required>
+        <option value="">Select Candidate</option>
+    </select>
+
 
     <button type="submit">Add Candidate</button>
+    {% if messages %}
+    {% for message in messages %}
+        <div class="msg-box" style="text-align:center;color:green; padding:10px; margin:10px;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
 </form>
 </div>
 <script>
 function toggleSidebar() {
     document.getElementById("sidebar").classList.toggle("show");
 }
+setTimeout(function() {
+        let messages = document.querySelectorAll(".msg-box");
+        messages.forEach(function(msg) {
+            msg.style.display = "none";
+        });
+    }, 3000);
+
+
+document.getElementById("election").addEventListener("change", function() {
+    let electionId = this.value;
+    let voterDropdown = document.getElementById("voter");
+
+    if (!electionId) {
+        voterDropdown.innerHTML = '<option value="">Select candidate</option>';
+        return;
+    }
+
+    voterDropdown.innerHTML = '<option value="">Loading...</option>';
+
+    fetch(`/get-candidate/?election_id=${electionId}`)
+        .then(response => response.json())
+        .then(data => {
+            voterDropdown.innerHTML = '<option value="">Select candidate</option>';
+
+            if (data.length === 0) {
+                voterDropdown.innerHTML = '<option value="">No voters available</option>';
+                return;
+            }
+
+            data.forEach(function(voter) {
+                let option = document.createElement("option");
+                option.value = voter.voter_id;
+                option.textContent = voter.name + " (" + voter.voter_id + ")";
+                voterDropdown.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            voterDropdown.innerHTML = '<option value="">Error loading voters</option>';
+        });
+});
 </script>
 </body>
 </html>

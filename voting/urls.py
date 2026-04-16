@@ -34,6 +34,7 @@ urlpatterns = [
     path('candidate-list/', views.candidate_list, name='candidate_list'),
     path('edit-candidate/<str:id>/', views.edit_candidate, name='edit_candidate'),
     path('delete-candidate/<str:id>/', views.delete_candidate, name='delete_candidate'),
+    path('get-candidate/', views.get_candidate, name='get_candidate'),
 
     # ---------------- LOGOUT ----------------
     path('logout/', views.logout_view, name='logout'),
