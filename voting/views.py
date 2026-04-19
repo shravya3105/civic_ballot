@@ -24,7 +24,7 @@ def register(request):
         profile_image = request.FILES.get('profile_image')
 
         # validations (same as before)
-        if not name.isalpha():
+        if not name.replace(" ", "").isalpha():
             return render(request, "register.html", {"error": "Name must contain only letters"})
         if not mobile.isdigit() or len(mobile) != 10:
             return render(request, "register.html", {"error": "Mobile must be 10 digits"})
