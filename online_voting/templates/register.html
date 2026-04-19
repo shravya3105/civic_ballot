@@ -120,7 +120,6 @@
 <div class="content">
     <div class="card">
 
-        <!-- UPDATED FORM -->
         <form method="POST" enctype="multipart/form-data" autocomplete="off">
             {% csrf_token %}
 
@@ -129,17 +128,15 @@
             <input type="password" name="fakepass" style="display:none">
 
             <input type="text" name="name" placeholder="Name" required>
-            <input type="text" name="mobile" placeholder="Mobile" required>
 
-            <!-- UPDATED -->
+            <input type="text" name="mobile" placeholder="Mobile" pattern="[0-9]{10}" maxlength="10" required>
+
             <input type="email" name="user_email" placeholder="Email" autocomplete="off" required>
 
-            <!-- UPDATED -->
             <input type="password" name="user_password" placeholder="Password" autocomplete="new-password" required>
 
             <input type="text" name="address" placeholder="Address" required>
 
-            <!-- IMAGE -->
             <input type="file" name="profile_image" accept="image/*" onchange="previewImage(event)">
 
             <div class="preview">
