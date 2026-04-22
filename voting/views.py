@@ -388,6 +388,9 @@ from django.shortcuts import render
 from .models import Election, Candidate, Vote
 
 
+from django.shortcuts import render
+from .models import Election, Candidate, Vote
+
 def view_result(request):
     elections = Election.objects.all()
     data = []
@@ -401,19 +404,24 @@ def view_result(request):
             vote_count = Vote.objects.filter(candidate=candidate).count()
 
             candidate_list.append({
-                'name': candidate.voter.name,   
-                'image': candidate.voter.profile_image,  
+                'name': candidate.voter.name,
+                'image': candidate.voter.profile_image,
                 'votes': vote_count
             })
 
-        winner = None
+        # 🔥 HANDLE TIE / MULTIPLE WINNERS
+        winner_list = []
+
         if candidate_list:
-            winner = max(candidate_list, key=lambda x: x['votes'])
+            max_votes = max(c['votes'] for c in candidate_list)
+
+            # Get all candidates with max votes
+            winner_list = [c for c in candidate_list if c['votes'] == max_votes]
 
         data.append({
             'election': election.election_name,
             'candidates': candidate_list,
-            'winner': winner
+            'winners': winner_list
         })
 
     return render(request, 'view_result.html', {'data': data})
@@ -439,7 +447,6 @@ def declare_results(request):
 from django.shortcuts import render
 from .models import Vote, Election
 from django.db.models import Count
-
 
 def view_votes(request):
 
@@ -471,18 +478,22 @@ def view_votes(request):
             labels.append(r['candidate__candidate_id'])
             values.append(r['total'])
 
-        winner = candidates[0] if candidates else None
+        # 🔥 HANDLE TIE HERE
+        winners = []
+
+        if candidates:
+            max_votes = max(c['votes'] for c in candidates)
+            winners = [c for c in candidates if c['votes'] == max_votes]
 
         data.append({
             'election': e.election_name,
             'candidates': candidates,
-            'winner': winner,
+            'winners': winners,   # ✅ changed
             'labels': labels,
             'values': values
         })
 
     return render(request, 'view_votes.html', {'data': data})
-
 
 # ---------------- LOGOUT ----------------
 def logout_view(request):
@@ -503,27 +514,35 @@ def declare_results(request):
 
         candidate_list = []
 
+        # 🔹 Collect candidate data
         for candidate in candidates:
             vote_count = Vote.objects.filter(candidate=candidate).count()
 
             candidate_list.append({
-                'name': candidate.voter.name,   # from voter table
+                'name': candidate.voter.name,
                 'image': candidate.voter.profile_image,
                 'votes': vote_count
             })
 
-        winner = None
-        if candidate_list:
-            winner = max(candidate_list, key=lambda x: x['votes'])
+        # 🔥 HANDLE TIE (MULTIPLE WINNERS)
+        winner_list = []
 
+        if candidate_list:
+            max_votes = max(c['votes'] for c in candidate_list)
+
+            # Get all candidates having max votes
+            winner_list = [
+                c for c in candidate_list if c['votes'] == max_votes
+            ]
+
+        # 🔹 Append data
         data.append({
             'election': election.election_name,
             'candidates': candidate_list,
-            'winner': winner
+            'winners': winner_list   # ✅ IMPORTANT CHANGE
         })
 
     return render(request, 'declare_results.html', {'data': data})
-
 #---------Profile--------------------------
 def profile(request):
     voter_id = request.session.get('user_id')   # assuming login stores this

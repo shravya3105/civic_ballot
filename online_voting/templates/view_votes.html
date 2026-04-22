@@ -35,56 +35,44 @@ body {
 
 /* SIDEBAR */
 .sidebar {
-            width: 250px;
-            height: calc(100vh - 60px);
-            background: #2c3e50;
-            position: fixed;
-            top: 60px;
-            left: -250px;
-            transition: 0.3s;
-            overflow-y: auto;
-        }
+    width: 250px;
+    height: calc(100vh - 60px);
+    background: #2c3e50;
+    position: fixed;
+    top: 60px;
+    left: -250px;
+    transition: 0.3s;
+}
 
-        .sidebar.show { left: 0; }
+.sidebar.show {
+    left: 0;
+}
 
-        .sidebar a {
-            display: block;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-        }
+.sidebar a {
+    display: block;
+    color: white;
+    padding: 12px 20px;
+    text-decoration: none;
+}
 
-        .sidebar a:hover { background: #34495e; }
-        .dropdown-content {
-            display: none;
-            background: #34495e;
-        }
+.sidebar a:hover {
+    background: #34495e;
+}
 
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-         .container { margin-top: 80px; }
-        form {
-            background:white; width:350px; margin:20px auto;
-            padding:20px; border-radius:10px;
-        }
-        select, button {
-            width:100%; padding:10px; margin-top:10px;
-        }
-        button{
-            background:#3f5c79;
-            color:#dce7f3;
-        }
-        button:hover{
-            background:#aecae6;
-            color:#566e86
-        }
-        table {
-            width:80%; margin:20px auto; border-collapse:collapse;
-            background:white;
-        }
-        th, td { padding:10px; text-align:center; }
-        th { background:#3f5c79; color:white; }
+.dropdown-content {
+    display: none;
+    background: #34495e;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* CONTENT */
+.container {
+    margin-top: 80px;
+    padding: 20px;
+}
 
 /* CARD */
 .card {
@@ -100,6 +88,13 @@ body {
     padding: 10px;
     margin: 10px 0;
     border-radius: 6px;
+    font-weight: bold;
+}
+
+/* TIE STYLE */
+.tie {
+    background: #fff3cd;
+    color: #856404;
 }
 
 /* CANDIDATE */
@@ -126,7 +121,12 @@ body {
     justify-content: center;
     margin-right: 15px;
 }
+
+canvas {
+    margin-top: 20px;
+}
 </style>
+
 </head>
 
 <body>
@@ -143,7 +143,7 @@ body {
     <a href="{% url 'admin_dashboard' %}">Dashboard</a>
 
     <div class="dropdown">
-        <a>Election Management ▾</a>
+        <a>Election Management ▼</a>
         <div class="dropdown-content">
             <a href="{% url 'election_management' %}?action=create">Create Election</a>
             <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
@@ -151,48 +151,65 @@ body {
     </div>
 
     <a href="{% url 'voter_mgt' %}">Voter Management</a>
+
     <div class="dropdown">
-        <a>Candidate Management ▾</a>
+        <a>Candidate Management ▼</a>
         <div class="dropdown-content">
-           <a href="{% url 'add_candidate' %}"> add</a>
-            <a href="{% url 'candidate_list' %}">view</a>
+            <a href="{% url 'add_candidate' %}">Add</a>
+            <a href="{% url 'candidate_list' %}">View</a>
         </div>
     </div>
+
     <a href="{% url 'declare_results' %}">Result Declaration</a>
     <a href="{% url 'view_votes' %}">View Votes & Stats</a>
     <a href="{% url 'logout' %}">Logout</a>
+
 </div>
 
 <!-- CONTENT -->
 <div class="container">
 
 {% for item in data %}
+
 <div class="card">
 
 <h2>{{ item.election }}</h2>
 
-<div class="winner">
-Winner:
-{% if item.winner %}
-{{ item.winner.name }} ({{ item.winner.votes }} votes)
-{% else %}
-No winner
-{% endif %}
+<!-- ✅ WINNER / TIE SECTION -->
+<div class="winner {% if item.winners|length > 1 %}tie{% endif %}">
+
+    {% if item.winners %}
+        
+        {% if item.winners|length > 1 %}
+            🤝 Tie Between:
+            {% for w in item.winners %}
+                {{ w.name }} ({{ w.votes }} votes){% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        {% else %}
+            🏆 Winner:
+            {{ item.winners.0.name }} ({{ item.winners.0.votes }} votes)
+        {% endif %}
+
+    {% else %}
+        No winner
+    {% endif %}
+
 </div>
 
+<!-- CANDIDATES -->
 {% for c in item.candidates %}
 <div class="candidate">
 
-{% if c.image %}
-<img src="/media/{{ c.image }}">
-{% else %}
-<div class="no-img">N/A</div>
-{% endif %}
+    {% if c.image %}
+        <img src="/media/{{ c.image }}">
+    {% else %}
+        <div class="no-img">N/A</div>
+    {% endif %}
 
-<div>
-<strong>{{ c.name }}</strong><br>
-Votes: {{ c.votes }}
-</div>
+    <div>
+        <strong>{{ c.name }}</strong><br>
+        Votes: {{ c.votes }}
+    </div>
 
 </div>
 {% endfor %}
@@ -214,10 +231,12 @@ new Chart(document.getElementById("chart{{ forloop.counter }}"), {
 </script>
 
 </div>
+
 {% endfor %}
 
 </div>
 
+<!-- SCRIPT -->
 <script>
 function toggleSidebar() {
     document.getElementById("sidebar").classList.toggle("show");

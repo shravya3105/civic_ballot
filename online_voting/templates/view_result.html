@@ -10,7 +10,6 @@
             margin: 0;
         }
 
-        /* HEADER */
         header {
             background: #3b4a5a;
             color: white;
@@ -19,7 +18,6 @@
             position: relative;
         }
 
-        /* ✅ ARROW BACK BUTTON */
         .back-arrow {
             position: absolute;
             left: 20px;
@@ -27,10 +25,6 @@
             font-size: 26px;
             color: white;
             text-decoration: none;
-        }
-
-        .back-arrow:hover {
-            opacity: 0.7;
         }
 
         .title {
@@ -41,7 +35,6 @@
             padding: 30px;
         }
 
-        /* CARD */
         .card {
             background: white;
             border-radius: 15px;
@@ -50,24 +43,26 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        /* WINNER */
         .winner {
             background: #d4edda;
-            padding: 10px;
-            border-radius: 6px;
+            padding: 12px;
+            border-radius: 8px;
             margin-top: 10px;
             font-weight: bold;
         }
 
-        /* CANDIDATE ROW */
+        .tie {
+            background: #fff3cd;
+            color: #856404;
+        }
+
         .candidate {
             display: flex;
             align-items: center;
-            padding: 15px 0;
+            padding: 12px 0;
             border-bottom: 1px solid #eee;
         }
 
-        /* IMAGE */
         .candidate img {
             width: 70px;
             height: 70px;
@@ -76,7 +71,6 @@
             margin-right: 20px;
         }
 
-        /* NO IMAGE */
         .no-img {
             width: 70px;
             height: 70px;
@@ -88,64 +82,72 @@
             margin-right: 20px;
             font-size: 12px;
         }
+
     </style>
 </head>
 
 <body>
 
 <header>
-    <!-- ✅ BACK ARROW -->
     <a href="{% url 'dashboard' %}" class="back-arrow">←</a>
-
-    <!-- TITLE -->
     <div class="title">🏆 Election Results</div>
 </header>
 
 <div class="container">
 
-    {% if data %}
+{% if data %}
 
-        {% for item in data %}
+    {% for item in data %}
 
-        <div class="card">
+    <div class="card">
 
-            <h2>{{ item.election }}</h2>
+        <h2>{{ item.election }}</h2>
 
-            <!-- WINNER -->
-            <div class="winner">
-                Winner:
-                {% if item.winner %}
-                    {{ item.winner.name }} ({{ item.winner.votes }} votes)
+        <!-- 🔥 WINNER SECTION -->
+        <div class="winner {% if item.winners|length > 1 %}tie{% endif %}">
+            
+            {% if item.winners %}
+                
+                {% if item.winners|length > 1 %}
+                    🤝 Tie Between:
+                    {% for w in item.winners %}
+                        {{ w.name }} ({{ w.votes }} votes){% if not forloop.last %}, {% endif %}
+                    {% endfor %}
                 {% else %}
-                    No winner yet
-                {% endif %}
-            </div>
-
-            <!-- CANDIDATES -->
-            {% for c in item.candidates %}
-            <div class="candidate">
-
-                {% if c.image %}
-                    <img src="{{ c.image.url }}">
-                {% else %}
-                    <div class="no-img">No Image</div>
+                    🏆 Winner:
+                    {{ item.winners.0.name }} ({{ item.winners.0.votes }} votes)
                 {% endif %}
 
-                <div>
-                    <strong>{{ c.name }}</strong><br>
-                    Votes: {{ c.votes }}
-                </div>
-
-            </div>
-            {% endfor %}
-
+            {% else %}
+                No winner yet
+            {% endif %}
         </div>
 
+        <!-- CANDIDATES -->
+        {% for c in item.candidates %}
+        <div class="candidate">
+
+            {% if c.image %}
+                <img src="{{ c.image.url }}">
+            {% else %}
+                <div class="no-img">No Image</div>
+            {% endif %}
+
+            <div>
+                <strong>{{ c.name }}</strong><br>
+                Votes: {{ c.votes }}
+            </div>
+
+        </div>
         {% endfor %}
 
-    {% else %}
-        <h3>No results available</h3>
-    {% endif %}
+    </div>
+
+    {% endfor %}
+
+{% else %}
+    <h3>No results available</h3>
+{% endif %}
 
 </div>
 
