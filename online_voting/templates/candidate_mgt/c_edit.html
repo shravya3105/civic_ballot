@@ -1,201 +1,102 @@
-<!DOCTYPE html>
-<html>
+{% extends 'base_admin.html' %}
 
-<head>
-    <title>Edit Candidate</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f9;
-        }
+{% block title %}Edit Candidate{% endblock %}
+{% block page_title %}Edit Candidate{% endblock %}
 
-        .header {
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .menu-icon {
-            position: absolute;
-            left: 20px;
-            font-size: 24px;
-            cursor: pointer;
-        }
-
-        .refresh-btn {
-            position: absolute;
-            right: 20px;
-            font-size: 22px;
-            text-decoration: none;
-            color: #2c3e50;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 250px;
-            height: calc(100vh - 60px);
-            background: #2c3e50;
-            position: fixed;
-            top: 60px;
-            left: -250px;
-            transition: 0.3s;
-            overflow-y: auto;
-        }
-
-        .sidebar.show {
-            left: 0;
-        }
-
-        .sidebar a {
-            display: block;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-        }
-
-        .sidebar a:hover {
-            background: #34495e;
-        }
-
-        .dropdown-content {
-            display: none;
-            background: #34495e;
-        }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        .container {
-            margin-top: 80px;
-        }
-
-        form {
-            background: white;
-            width: 400px;
-            margin: 50px auto;
-            padding: 30px;
-            border-radius: 10px;
-        }
-
-        select,
-        button,
-        input {
-            width: 100%;
-            padding: 10px;
-            margin-top: 10px;
-        }
-
-        button {
-            background: #3f5c79;
-            color: #dce7f3;
-        }
-
-        button:hover {
-            background: #aecae6;
-            color: #566e86
-        }
-
-        img {
-            margin-top: 10px;
-            border-radius: 5px;
-        }
-        .msg-box.error {
-    background-color: red;
-}
-    </style>
-</head>
-
-<body>
-    <div class="header">
-        <span class="menu-icon" onclick="toggleSidebar()">☰</span>
-        <h2>Edit Candidate</h2>
-        <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
+{% block content %}
+<div class="form-page-wrap">
+    <div class="section-header" style="margin-bottom:18px;">
+        <div>
+            <a href="{% url 'candidate_list' %}" class="btn btn-sm btn-ghost" style="margin-left:-10px; margin-bottom:6px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Back to Candidate List
+            </a>
+            <h1>Edit Candidate</h1>
+            <p>Update election assignment or upload a new profile photo.</p>
+        </div>
     </div>
 
-    <!-- SIDEBAR (FULL ADMIN MENU RESTORED) -->
-    <div id="sidebar" class="sidebar">
-
-        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
-
-        <div class="dropdown">
-            <a>Election Management ▾</a>
-            <div class="dropdown-content">
-                <a href="{% url 'election_management' %}?action=create">Create Election</a>
-                <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
+    <div class="card">
+        <div class="card-body">
+            <div style="display:flex; align-items:center; gap:16px; padding-bottom:20px; margin-bottom:22px; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+                {% if candidate.voter.profile_image %}
+                    <img src="{{ candidate.voter.profile_image.url }}" alt="{{ candidate.voter.name }}" class="avatar avatar-lg" id="currentAvatar">
+                {% else %}
+                    <div class="avatar avatar-lg" data-initials="{{ candidate.voter.name }}" id="currentAvatarFallback"></div>
+                {% endif %}
+                <div>
+                    <h2 style="font-size:1.2rem;">{{ candidate.voter.name }}</h2>
+                    <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <span class="badge badge-slate tabular">{{ candidate.candidate_id }}</span>
+                        <span class="badge badge-primary tabular">{{ candidate.voter.voter_id }}</span>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <a href="{% url 'voter_mgt' %}">Voter Management</a>
-        <div class="dropdown">
-            <a>Candidate Management ▾</a>
-            <div class="dropdown-content">
-                <a href="{% url 'add_candidate' %}"> add</a>
-                <a href="{% url 'candidate_list' %}">view</a>
-            </div>
-        </div>
-        <a href="{% url 'declare_results' %}">Result Declaration</a>
-        <a href="{% url 'view_votes' %}">View Votes & Stats</a>
-        <a href="{% url 'logout' %}">Logout</a>
-    </div>
-
-    <div class="container">
-
-        <form method="POST" enctype="multipart/form-data">
-            {% csrf_token %}
-
-            <!-- VOTER -->
-            <label>Candidate name</label>
-            <input type="text" value="{{ candidate.voter.name }} ({{ candidate.voter.voter_id }})" readonly>
-
-            <!-- ELECTION -->
-            <label>Select Election</label>
-            <select name="election" required>
-                {% for e in elections %}
-                <option value="{{ e.election_id }}" {% if e.election_id == candidate.election.election_id %}selected{% endif %}>
-                    {{ e.election_name }}
-                </option>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}" role="status" data-auto-dismiss="4000">
+                        <span>{{ message }}</span>
+                    </div>
                 {% endfor %}
-            </select>
-
-            <!-- CURRENT IMAGE -->
-            {% if candidate.voter.profile_image %}
-            <label>Current Image</label>
-            <img src="{{ candidate.voter.profile_image.url }}" width="100"><br>
             {% endif %}
 
-            <!-- NEW IMAGE -->
-            <label>Upload New Image</label>
-            <input type="file" name="profile_image">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
 
-            <button type="submit">Update Candidate</button>
-            {% if messages %}
-    {% for message in messages %}
-        <div class="msg-box" style="text-align:center; padding:10px; margin:10px;">
-            {{ message }}
+                <div class="form-group">
+                    <label class="form-label">Candidate Name</label>
+                    <input type="text" class="form-control" value="{{ candidate.voter.name }} ({{ candidate.voter.voter_id }})" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="election">Assigned Election</label>
+                    <select id="election" name="election" class="form-control" required>
+                        {% for e in elections %}
+                            <option value="{{ e.election_id }}" {% if e.election_id == candidate.election.election_id %}selected{% endif %}>
+                                {{ e.election_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Update Profile Photo <span style="font-weight:400; color:var(--ink-faint);">(Optional)</span></label>
+                    <label class="upload-zone" for="profile_image">
+                        <div class="upload-preview">
+                            <svg id="newPreviewIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            <img id="newPreview" alt="New photo preview" style="display:none;">
+                        </div>
+                        <div class="upload-meta">
+                            <div class="upload-title" id="newFileLabel">Click to replace candidate photo</div>
+                            <div class="upload-sub">PNG, JPG or WEBP image</div>
+                        </div>
+                        <input id="profile_image" type="file" name="profile_image" accept="image/*" onchange="previewNewPhoto(event)">
+                    </label>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:8px;">
+                    <a href="{% url 'candidate_list' %}" class="btn btn-outline btn-lg" style="flex:0 0 auto;">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">Save Changes</button>
+                </div>
+            </form>
         </div>
-    {% endfor %}
-{% endif %}
-        </form>
     </div>
-    <script>
-        function toggleSidebar() {
-            document.getElementById("sidebar").classList.toggle("show");
-        }
-        setTimeout(function() {
-        let messages = document.querySelectorAll(".msg-box");
-        messages.forEach(function(msg) {
-            msg.style.display = "none";
-        });
-    }, 3000);
-    </script>
-</body>
+</div>
+{% endblock %}
 
-</html>
+{% block extra_js %}
+<script>
+function previewNewPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const img = document.getElementById('newPreview');
+    const icon = document.getElementById('newPreviewIcon');
+    const label = document.getElementById('newFileLabel');
+    img.src = URL.createObjectURL(file);
+    img.style.display = 'block';
+    if (icon) icon.style.display = 'none';
+    if (label) label.textContent = file.name;
+}
+</script>
+{% endblock %}

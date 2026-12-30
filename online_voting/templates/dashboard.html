@@ -1,179 +1,72 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>User Dashboard</title>
+{% extends 'base_voter.html' %}
 
-    <style>
-        body {
-            font-family: Arial;
-            margin: 0;
-            background: #f4f6f9;
-        }
+{% block title %}Dashboard · CivicBallot{% endblock %}
 
-        .header {
-            background: #2c3e50;
-            color: white;
-            padding: 15px;
-            text-align: center;
-        }
+{% block content %}
+<!-- Hero Welcome Banner -->
+<section class="hero-banner">
+    <div>
+        <span class="eyebrow">Voter Desk</span>
+        <h1>Welcome, {{ request.session.user_name }}.</h1>
+        <p>Select an active election below to inspect candidates and submit your sealed ballot, or check verified tally sheets.</p>
+    </div>
+    <div class="hero-stat-pill">
+        <strong class="tabular">{{ elections|length }}</strong>
+        <span>Election{{ elections|length|pluralize }} Listed</span>
+    </div>
+</section>
 
-        .menu {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin: 40px;
-        }
-
-        .menu-btn {
-            position: relative;
-        }
-
-        button {
-            width: 250px;
-            height: 100px;
-            font-size: 20px;
-            border-radius: 10px;
-            border: none;
-            cursor: pointer;
-            background: #17a2b8;
-            color: white;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            transform: scale(1.05);
-        }
-
-        /* Dropdown */
-        .dropdown {
-            display: none;
-            position: absolute;
-            top: 110px;
-            left: 0;
-            background: white;
-            width: 250px;
-            box-shadow: 0px 6px 15px rgba(0,0,0,0.15);
-            border-radius: 10px;
-            z-index: 10;
-        }
-
-        /* Sub Dropdown */
-        .sub-dropdown {
-            display: none;
-            background: white;
-            width: 100%;
-        }
-
-        .dropdown-item {
-            padding: 12px;
-            cursor: pointer;
-        }
-
-        .dropdown-item:hover {
-            background: #f1f1f1;
-        }
-
-        /* Show class */
-        .show {
-            display: block;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="header">
-    <h2>Welcome {{ request.session.user_name }}</h2>
+<!-- Available Elections -->
+<div class="section-header">
+    <div>
+        <h2>Available Elections</h2>
+        <p>Pick an election card to view its candidates and submit your vote.</p>
+    </div>
+    <a href="{% url 'view_result' %}" class="btn btn-sm btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        View All Results
+    </a>
 </div>
 
-<div class="menu">
-
-    <!-- VOTING -->
-    <div class="menu-btn">
-        <button onclick="toggleVoting()">Voting </button>
-
-        <div id="votingDropdown" class="dropdown">
-
-            <!-- Choose Election -->
-            <div class="dropdown-item" onclick="toggleElection(event)">
-                Choose Election ▼
+{% if elections %}
+<div class="election-grid">
+    {% for e in elections %}
+    <article class="election-card">
+        <div class="election-card-top">
+            <div>
+                <span class="badge badge-primary" style="margin-bottom:8px;">{{ e.election_type }}</span>
+                <h3>{{ e.election_name }}</h3>
             </div>
+            <span class="badge badge-slate tabular">{{ e.election_id }}</span>
+        </div>
 
-            <!-- Dynamic Elections -->
-            <div id="electionDropdown" class="sub-dropdown">
-
-                {% for e in elections %}
-                    <div class="dropdown-item"
-                         onclick="openVoting('{{ e.election_id }}')">
-                        {{ e.election_name }}
-                    </div>
-                {% empty %}
-                    <div class="dropdown-item">No elections available</div>
-                {% endfor %}
-
+        <div class="election-meta">
+            <div class="election-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>{{ e.date|date:"D, d M Y" }}</span>
             </div>
-
-        </div>
-    </div>
-
-    <!-- VIEW RESULTS -->
-    <div class="menu-btn">
-        <button onclick="window.location.href='{% url 'view_result' %}'">
-            View Results
-        </button>
-    </div>
-
-    <!-- SETTINGS -->
-    <div class="menu-btn">
-    <button onclick="toggleSettings()">Settings</button>
-
-    <div id="settingsDropdown" class="dropdown">
-
-        <div class="dropdown-item" onclick="openProfile()">
-            Profile Management
+            <div class="election-meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="tabular">{{ e.start_time|time:"h:i A" }} &ndash; {{ e.end_time|time:"h:i A" }}</span>
+            </div>
         </div>
 
-        <div class="dropdown-item" onclick="openChangePassword()">
-            Change Password
+        <a href="{% url 'voting_page' e.election_id %}" class="btn btn-primary btn-block" style="margin-top:auto;">
+            Cast Your Vote
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="margin-bottom:32px;">
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
         </div>
-
+        <h3>No elections scheduled yet</h3>
+        <p>Check back later once an administrator publishes an upcoming election.</p>
     </div>
 </div>
-
-    <!-- LOGOUT -->
-    <div class="menu-btn">
-        <button onclick="window.location.href='/logout/'">
-            Logout
-        </button>
-    </div>
-
-</div>
-
-<script>
-function toggleVoting() {
-    document.getElementById("votingDropdown").classList.toggle("show");
-}
-
-function toggleElection(event) {
-    event.stopPropagation();
-    document.getElementById("electionDropdown").classList.toggle("show");
-}
-
-function openVoting(electionId) {
-    window.location.href = "/voting/" + electionId + "/";
-}
-function toggleSettings() {
-    document.getElementById("settingsDropdown").classList.toggle("show");
-}
-
-function openProfile() {
-    window.location.href = "/profile/";
-}
-
-function openChangePassword() {
-    window.location.href = "/change-password/";
-}
-</script>
-
-</body>
-</html>
+{% endif %}
+{% endblock %}

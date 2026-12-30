@@ -1,155 +1,116 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Election Results</title>
+{% extends 'base_voter.html' %}
 
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f9;
-            margin: 0;
-        }
+{% block title %}Election Results · CivicBallot{% endblock %}
 
-        header {
-            background: #3b4a5a;
-            color: white;
-            padding: 20px;
-            font-size: 24px;
-            position: relative;
-        }
-
-        .back-arrow {
-            position: absolute;
-            left: 20px;
-            top: 20px;
-            font-size: 26px;
-            color: white;
-            text-decoration: none;
-        }
-
-        .title {
-            text-align: center;
-        }
-
-        .container {
-            padding: 30px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        .winner {
-            background: #d4edda;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-
-        .tie {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .candidate {
-            display: flex;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .candidate img {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-right: 20px;
-        }
-
-        .no-img {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: #ccc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 20px;
-            font-size: 12px;
-        }
-
-    </style>
-</head>
-
-<body>
-
-<header>
-    <a href="{% url 'dashboard' %}" class="back-arrow">←</a>
-    <div class="title">🏆 Election Results</div>
-</header>
-
-<div class="container">
-
-{% if data %}
-
-    {% for item in data %}
-
-    <div class="card">
-
-        <h2>{{ item.election }}</h2>
-
-        <!-- 🔥 WINNER SECTION -->
-        <div class="winner {% if item.winners|length > 1 %}tie{% endif %}">
-            
-            {% if item.winners %}
-                
-                {% if item.winners|length > 1 %}
-                    🤝 Tie Between:
-                    {% for w in item.winners %}
-                        {{ w.name }} ({{ w.votes }} votes){% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                {% else %}
-                    🏆 Winner:
-                    {{ item.winners.0.name }} ({{ item.winners.0.votes }} votes)
-                {% endif %}
-
-            {% else %}
-                No winner yet
-            {% endif %}
-        </div>
-
-        <!-- CANDIDATES -->
-        {% for c in item.candidates %}
-        <div class="candidate">
-
-            {% if c.image %}
-                <img src="{{ c.image.url }}">
-            {% else %}
-                <div class="no-img">No Image</div>
-            {% endif %}
-
-            <div>
-                <strong>{{ c.name }}</strong><br>
-                Votes: {{ c.votes }}
-            </div>
-
-        </div>
-        {% endfor %}
-
+{% block content %}
+<div class="section-header" style="margin-bottom:26px;">
+    <div>
+        <span class="eyebrow">Official Tally Sheet</span>
+        <h1>Election Results</h1>
+        <p>Verified standings, vote shares, and declared leaders across every poll.</p>
     </div>
-
-    {% endfor %}
-
-{% else %}
-    <h3>No results available</h3>
-{% endif %}
-
+    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Dashboard
+    </a>
 </div>
 
-</body>
-</html>
+{% if data %}
+    {% for item in data %}
+    <section class="result-card" data-result-group>
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">{{ item.election }}</h2>
+                <div class="card-subtitle tabular" data-total-votes>0 total votes</div>
+            </div>
+            {% if item.winners %}
+                {% if item.winners|length > 1 %}
+                    <span class="badge badge-warning badge-dot">Tie Detected</span>
+                {% else %}
+                    <span class="badge badge-success badge-dot">Leader Declared</span>
+                {% endif %}
+            {% else %}
+                <span class="badge badge-slate">Awaiting Votes</span>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            {% if item.winners %}
+                {% if item.winners|length > 1 %}
+                <div class="winner-banner is-tie">
+                    <span class="winner-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    </span>
+                    <div>
+                        <div class="winner-label">Tie Between Candidates</div>
+                        <div class="winner-text">
+                            {% for w in item.winners %}
+                                {{ w.name }} ({{ w.votes }} vote{{ w.votes|pluralize }}){% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="winner-banner">
+                    <span class="winner-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                    </span>
+                    <div>
+                        <div class="winner-label">Official Winner</div>
+                        <div class="winner-text">{{ item.winners.0.name }} &mdash; {{ item.winners.0.votes }} vote{{ item.winners.0.votes|pluralize }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="winner-banner is-empty">
+                    <span class="winner-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </span>
+                    <div>
+                        <div class="winner-label">Status</div>
+                        <div class="winner-text">No winner declared yet</div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% for c in item.candidates %}
+            <div class="result-row" data-votes="{{ c.votes }}">
+                <span class="result-rank">{{ forloop.counter|stringformat:"02d" }}</span>
+
+                {% if c.image %}
+                    <img src="{{ c.image.url }}" alt="{{ c.name }}" class="avatar avatar-md">
+                {% else %}
+                    <div class="avatar avatar-md" data-initials="{{ c.name }}"></div>
+                {% endif %}
+
+                <div class="result-row-body">
+                    <div class="result-row-head">
+                        <span class="result-name">{{ c.name }}</span>
+                        <span class="result-votes tabular">
+                            {{ c.votes }} vote{{ c.votes|pluralize }}
+                            <span class="result-pct" data-pct>(0%)</span>
+                        </span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar"></div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <p style="color:var(--ink-muted); font-size:0.9rem;">No candidates registered for this election yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>No results available</h3>
+            <p>Tally sheets will appear here once elections are created and votes are cast.</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

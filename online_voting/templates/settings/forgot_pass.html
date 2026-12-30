@@ -1,101 +1,83 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Forgot Password</title>
-
-    <style>
-        body {
-            font-family: Arial;
-            background-color: #f4f4f4;
-        }
-        .header {
-            background: #2c3e50;
-            color: white;
-            padding: 15px;
-            display: flex;
-            align-items: center;
-        }
-
-        .back {
-            color: white;
-            text-decoration: none;
-            font-size: 18px;
-            margin-right: 15px;
-        }
-        .container {
-            width: 400px;
-            margin: 60px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0px 0px 10px gray;
-        }
-
-        h2 {
-            text-align: center;
-        }
-
-        input {
-            width: 100%;
-            padding: 8px;
-            margin-top: 5px;
-            margin-bottom: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #5a8cc3;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #a2c7ee;
-        }
-
-        .error {
-            color: red;
-            text-align: center;
-            margin-top: 10px;
-        }
-    </style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Password · CivicBallot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'CSS/styles.css' %}">
 </head>
-<body>
-<div class="header">
-    <a href="/dashboard/" class="back">←</a>
-</div>
-<div class="container">
+<body style="min-height:100vh; display:flex; flex-direction:column;">
 
-    <h2>Forgot Password</h2>
+<header class="voter-topbar">
+    <div class="voter-topbar-inner">
+        <a href="{% if request.session.user_id %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="brand">
+            <span class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+            </span>
+            <span>CivicBallot</span>
+        </a>
+        <a href="{% if request.session.user_id %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-sm btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            {% if request.session.user_id %}Back to Dashboard{% else %}Back to Sign In{% endif %}
+        </a>
+    </div>
+</header>
 
-    <form method="POST">
-        {% csrf_token %}
+<main style="flex:1; display:flex; align-items:center; justify-content:center; padding:32px 16px;">
+    <div class="auth-card">
+        <div class="auth-card-header">
+            <span class="eyebrow">Account Recovery</span>
+            <h2>Reset password</h2>
+            <p>Enter your registered email address and choose a new password.</p>
+        </div>
 
-        <label>Email:</label>
-        <input type="email" name="email" placeholder="Enter your registered email" required>
+        {% if request.GET.success %}
+            <div class="alert alert-success" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span>Password reset successfully. You can now sign in with your new password.</span>
+            </div>
+        {% endif %}
 
-        <label>New Password:</label>
-        <input type="password" name="new_password" placeholder="Enter new password" required>
+        {% if error %}
+            <div class="alert alert-error" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>{{ error }}</span>
+            </div>
+        {% endif %}
 
-        <button type="submit">Reset Password</button>
+        <form method="POST">
+            {% csrf_token %}
 
-    </form>
-    {% if request.GET.success %}
-<p style="color:green; text-align:center;">
-     Password Reset successfull
-</p>
-</div>
-{% endif %}
+            <div class="form-group">
+                <label class="form-label" for="email">Registered Email</label>
+                <input id="email" type="email" name="email" class="form-control" placeholder="you@example.com" required>
+            </div>
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
+            <div class="form-group">
+                <label class="form-label" for="new_password">New Password</label>
+                <div class="input-icon-wrap has-right">
+                    <input id="new_password" type="password" name="new_password" class="form-control" placeholder="Enter new password" required>
+                    <button type="button" class="pwd-toggle" onclick="togglePassword(this)" aria-label="Show password">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+            </div>
 
+            <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">
+                Reset Password
+            </button>
+        </form>
 
-</div>
+        <div class="auth-divider-link">
+            Remembered it? <a href="{% url 'login' %}">Return to sign in</a>
+        </div>
+    </div>
+</main>
 
+<script src="{% static 'JS/app.js' %}"></script>
 </body>
 </html>

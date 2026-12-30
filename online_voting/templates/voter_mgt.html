@@ -1,196 +1,132 @@
-<!DOCTYPE html>
-<html>
+{% extends 'base_admin.html' %}
 
-<head>
-    <title>Voter Status</title>
+{% block title %}Voter Management{% endblock %}
+{% block page_title %}Voter Management{% endblock %}
 
-    <style>
-        body {
-            font-family: 'Segoe UI';
-            margin: 0;
-            background: #f4f6f9;
-        }
-
-        .header {
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .menu-icon {
-            position: absolute;
-            left: 20px;
-            font-size: 24px;
-            cursor: pointer;
-        }
-
-        .refresh-btn {
-            position: absolute;
-            right: 20px;
-            font-size: 22px;
-            text-decoration: none;
-            color: #2c3e50;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 250px;
-            height: calc(100vh - 60px);
-            background: #2c3e50;
-            position: fixed;
-            top: 60px;
-            left: -250px;
-            transition: 0.3s;
-            overflow-y: auto;
-        }
-
-        .sidebar.show { left: 0; }
-
-        .sidebar a {
-            display: block;
-            color: white;
-            padding: 12px 20px;
-            text-decoration: none;
-        }
-
-        .sidebar a:hover { background: #34495e; }
-        .dropdown-content {
-            display: none;
-            background: #34495e;
-        }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-         .container { margin-top: 80px; }
-
-        table {
-            width: 80%;
-            margin: 40px auto;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th, td {
-            padding: 10px;
-            border: 1px solid #ddd;
-            text-align: center;
-        }
-
-        th {
-            background-color: #3f5c79;
-            color: white;
-        }
-
-        .status_btn {
-            padding: 6px 12px;
-            background: #3f5c79;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .voted {
-            background: green;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 5px;
-        }
-
-        .not-voted {
-            background: red;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 5px;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="header">
-    <span class="menu-icon" onclick="toggleSidebar()">☰</span>
-    <h2>Voter List</h2>
-    <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
+{% block content %}
+<div class="section-header" style="margin-bottom:20px;">
+    <div>
+        <h1>Registered Voters</h1>
+        <p>Browse registered accounts, filter by participation, and inspect individual voting status.</p>
+    </div>
+    <span class="badge badge-primary tabular" style="font-size:0.84rem; padding:7px 14px;">{{ voter_data|length }} Voter{{ voter_data|length|pluralize }}</span>
 </div>
 
-<!-- SIDEBAR (FULL ADMIN MENU RESTORED) -->
-<div id="sidebar" class="sidebar">
-
-    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
-
-    <div class="dropdown">
-        <a>Election Management ▾</a>
-        <div class="dropdown-content">
-            <a href="{% url 'election_management' %}?action=create">Create Election</a>
-            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
+<div class="card">
+    <div class="card-header">
+        <div class="input-icon-wrap has-left" style="flex:1; min-width:220px; max-width:340px;">
+            <span class="input-icon-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input id="voterSearch" type="search" class="form-control form-control-sm" placeholder="Search name, email or mobile..." oninput="filterVoters()">
         </div>
-    </div>
 
-    <a href="{% url 'voter_mgt' %}">Voter Management</a>
-    <div class="dropdown">
-        <a>Candidate Management ▾</a>
-        <div class="dropdown-content">
-           <a href="{% url 'add_candidate' %}"> add</a>
-            <a href="{% url 'candidate_list' %}">view</a>
-        </div>
-    </div>
-    <a href="{% url 'declare_results' %}">Result Declaration</a>
-    <a href="{% url 'view_votes' %}">View Votes & Stats</a>
-    <a href="{% url 'logout' %}">Logout</a>
-</div>
-<div class="container">
-<table>
-    <tr>
-        <th>Name</th>
-        <th>Mobile</th>
-        <th>Email</th>
-        <th>Address</th>
-        <th>Voting Status</th>
-    </tr>
-
-    {% for item in voter_data %}
-    <tr>
-        <td>{{ item.voter.name }}</td>
-        <td>{{ item.voter.mobile }}</td>
-        <td>{{ item.voter.email }}</td>
-        <td>{{ item.voter.address }}</td>
-
-        <td>
-            <button class="status_btn" onclick="showStatus('{{ item.voter.voter_id }}')">
-                Check Status
-            </button>
-
-            <div id="status-{{ item.voter.voter_id }}" style="display:none; margin-top:5px;">
-                {% if item.has_voted %}
-                    <span class="voted">Voted</span>
-                {% else %}
-                    <span class="not-voted">Not Voted</span>
-                {% endif %}
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div class="filter-pills" role="group" aria-label="Filter by voting status">
+                <button type="button" class="filter-pill active" data-filter="all" onclick="setStatusFilter('all', this)">All</button>
+                <button type="button" class="filter-pill" data-filter="voted" onclick="setStatusFilter('voted', this)">Voted</button>
+                <button type="button" class="filter-pill" data-filter="not-voted" onclick="setStatusFilter('not-voted', this)">Not Voted</button>
             </div>
-        </td>
-    </tr>
-    {% endfor %}
+            <button type="button" class="btn btn-sm btn-outline" id="toggleAllBtn" onclick="toggleAllStatuses()">Reveal All Statuses</button>
+        </div>
+    </div>
 
-</table>
+    {% if voter_data %}
+    <div class="table-wrap">
+        <table class="table" id="votersTable">
+            <thead>
+                <tr>
+                    <th>Voter</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th style="text-align:right;">Voting Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in voter_data %}
+                <tr data-status="{% if item.has_voted %}voted{% else %}not-voted{% endif %}"
+                    data-search="{{ item.voter.name|lower }} {{ item.voter.email|lower }} {{ item.voter.mobile|lower }} {{ item.voter.voter_id|lower }}">
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            {% if item.voter.profile_image %}
+                                <img src="{{ item.voter.profile_image.url }}" alt="{{ item.voter.name }}" class="avatar avatar-sm">
+                            {% else %}
+                                <div class="avatar avatar-sm" data-initials="{{ item.voter.name }}"></div>
+                            {% endif %}
+                            <div>
+                                <div style="font-weight:700; color:var(--ink);">{{ item.voter.name }}</div>
+                                <div style="font-size:0.76rem; color:var(--ink-faint);" class="tabular">{{ item.voter.voter_id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="tabular">{{ item.voter.mobile }}</td>
+                    <td>{{ item.voter.email }}</td>
+                    <td style="color:var(--ink-muted); max-width:220px;">{{ item.voter.address }}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <button type="button" class="btn btn-sm btn-soft-primary" onclick="showStatus('{{ item.voter.voter_id }}')">
+                            Check Status
+                        </button>
+                        <div id="status-{{ item.voter.voter_id }}" class="status-badge-wrap" style="display:none; margin-top:6px;">
+                            {% if item.has_voted %}
+                                <span class="badge badge-success badge-dot">Voted</span>
+                            {% else %}
+                                <span class="badge badge-danger badge-dot">Not Voted</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <h3>No registered voters yet</h3>
+        <p>Once voters sign up on the portal, their accounts will appear here.</p>
+    </div>
+    {% endif %}
 </div>
-<script>
-    function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("show");
-}
-function showStatus(voterId) {
-    var element = document.getElementById("status-" + voterId);
-    element.style.display = (element.style.display === "none") ? "block" : "none";
-}
-</script>
+{% endblock %}
 
-</body>
-</html>
+{% block extra_js %}
+<script>
+    let currentFilter = 'all';
+    let allRevealed = false;
+
+    function showStatus(voterId) {
+        const el = document.getElementById('status-' + voterId);
+        if (!el) return;
+        el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+
+    function toggleAllStatuses() {
+        allRevealed = !allRevealed;
+        document.querySelectorAll('.status-badge-wrap').forEach(function (el) {
+            el.style.display = allRevealed ? 'block' : 'none';
+        });
+        document.getElementById('toggleAllBtn').textContent = allRevealed ? 'Hide All Statuses' : 'Reveal All Statuses';
+    }
+
+    function setStatusFilter(filter, btn) {
+        currentFilter = filter;
+        document.querySelectorAll('.filter-pill').forEach(function (p) {
+            p.classList.remove('active');
+        });
+        btn.classList.add('active');
+        filterVoters();
+    }
+
+    function filterVoters() {
+        const q = (document.getElementById('voterSearch').value || '').trim().toLowerCase();
+        document.querySelectorAll('#votersTable tbody tr').forEach(function (row) {
+            const matchesText = !q || (row.getAttribute('data-search') || '').includes(q);
+            const matchesStatus = currentFilter === 'all' || row.getAttribute('data-status') === currentFilter;
+            row.style.display = (matchesText && matchesStatus) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

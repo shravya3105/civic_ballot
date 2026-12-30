@@ -51,9 +51,6 @@ def register(request):
 
     return render(request, "register.html")
 
-        
-
-
 # ---------------- USER LOGIN ----------------
 def user_login(request):
     if request.method == "POST":
@@ -345,6 +342,7 @@ def voting_page(request, election_id=None):
     candidates = None
     election_name = None
     message = None
+    has_voted = False
 
     if election_id:
         selected = get_object_or_404(Election, election_id=election_id)
@@ -352,15 +350,13 @@ def voting_page(request, election_id=None):
         election_name = selected.election_name
 
         voter_id = request.session.get('user_id')
+        has_voted = Vote.objects.filter(
+            voter__voter_id=voter_id,
+            election=selected
+        ).exists()
 
         if request.method == "POST":
-
-            already_voted = Vote.objects.filter(
-                voter__voter_id=voter_id,
-                election=selected
-            ).exists()
-
-            if already_voted:
+            if has_voted:
                 message = "You have already voted."
             else:
                 voter = get_object_or_404(Voter, voter_id=voter_id)
@@ -373,13 +369,15 @@ def voting_page(request, election_id=None):
                     candidate=candidate
                 )
 
+                has_voted = True
                 message = "Vote submitted successfully!"
 
     return render(request, 'voting.html', {
         'elections': elections,
         'candidates': candidates,
         'election_name': election_name,
-        'message': message
+        'message': message,
+        'has_voted': has_voted
     })
 
 

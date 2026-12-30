@@ -1,247 +1,181 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>View Votes</title>
+{% extends 'base_admin.html' %}
 
+{% block title %}Votes & Tally{% endblock %}
+{% block page_title %}Votes & Tally{% endblock %}
+
+{% block extra_head %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
 
-<style>
-body {
-    font-family: Arial;
-    background: #f4f6f9;
-    margin: 0;
-}
-
-/* HEADER */
-.header {
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    position: fixed;
-    top: 0;
-    width: 100%;
-    z-index: 1000;
-}
-
-.menu-icon {
-    position: absolute;
-    left: 20px;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-/* SIDEBAR */
-.sidebar {
-    width: 250px;
-    height: calc(100vh - 60px);
-    background: #2c3e50;
-    position: fixed;
-    top: 60px;
-    left: -250px;
-    transition: 0.3s;
-}
-
-.sidebar.show {
-    left: 0;
-}
-
-.sidebar a {
-    display: block;
-    color: white;
-    padding: 12px 20px;
-    text-decoration: none;
-}
-
-.sidebar a:hover {
-    background: #34495e;
-}
-
-.dropdown-content {
-    display: none;
-    background: #34495e;
-}
-
-.dropdown:hover .dropdown-content {
-    display: block;
-}
-
-/* CONTENT */
-.container {
-    margin-top: 80px;
-    padding: 20px;
-}
-
-/* CARD */
-.card {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 30px;
-}
-
-/* WINNER */
-.winner {
-    background: #d4edda;
-    padding: 10px;
-    margin: 10px 0;
-    border-radius: 6px;
-    font-weight: bold;
-}
-
-/* TIE STYLE */
-.tie {
-    background: #fff3cd;
-    color: #856404;
-}
-
-/* CANDIDATE */
-.candidate {
-    display: flex;
-    align-items: center;
-    padding: 10px 0;
-}
-
-.candidate img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    margin-right: 15px;
-}
-
-.no-img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: #ccc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 15px;
-}
-
-canvas {
-    margin-top: 20px;
-}
-</style>
-
-</head>
-
-<body>
-
-<!-- HEADER -->
-<div class="header">
-    <span class="menu-icon" onclick="toggleSidebar()">☰</span>
-    <h3>View Votes</h3>
-</div>
-
-<!-- SIDEBAR -->
-<div id="sidebar" class="sidebar">
-
-    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
-
-    <div class="dropdown">
-        <a>Election Management ▼</a>
-        <div class="dropdown-content">
-            <a href="{% url 'election_management' %}?action=create">Create Election</a>
-            <a href="{% url 'election_management' %}?action=edit">Edit Election</a>
-        </div>
-    </div>
-
-    <a href="{% url 'voter_mgt' %}">Voter Management</a>
-
-    <div class="dropdown">
-        <a>Candidate Management ▼</a>
-        <div class="dropdown-content">
-            <a href="{% url 'add_candidate' %}">Add</a>
-            <a href="{% url 'candidate_list' %}">View</a>
-        </div>
-    </div>
-
-    <a href="{% url 'declare_results' %}">Result Declaration</a>
-    <a href="{% url 'view_votes' %}">View Votes & Stats</a>
-    <a href="{% url 'logout' %}">Logout</a>
-
-</div>
-
-<!-- CONTENT -->
-<div class="container">
-
-{% for item in data %}
-
-<div class="card">
-
-<h2>{{ item.election }}</h2>
-
-<!-- ✅ WINNER / TIE SECTION -->
-<div class="winner {% if item.winners|length > 1 %}tie{% endif %}">
-
-    {% if item.winners %}
-        
-        {% if item.winners|length > 1 %}
-            🤝 Tie Between:
-            {% for w in item.winners %}
-                {{ w.name }} ({{ w.votes }} votes){% if not forloop.last %}, {% endif %}
-            {% endfor %}
-        {% else %}
-            🏆 Winner:
-            {{ item.winners.0.name }} ({{ item.winners.0.votes }} votes)
-        {% endif %}
-
-    {% else %}
-        No winner
-    {% endif %}
-
-</div>
-
-<!-- CANDIDATES -->
-{% for c in item.candidates %}
-<div class="candidate">
-
-    {% if c.image %}
-        <img src="/media/{{ c.image }}">
-    {% else %}
-        <div class="no-img">N/A</div>
-    {% endif %}
-
+{% block content %}
+<div class="section-header" style="margin-bottom:26px;">
     <div>
-        <strong>{{ c.name }}</strong><br>
-        Votes: {{ c.votes }}
+        <span class="eyebrow">Statistical Breakdown</span>
+        <h1>Votes &amp; Tally</h1>
+        <p>Live vote counts, leader highlights, and visual bar charts per election.</p>
     </div>
-
-</div>
-{% endfor %}
-
-<!-- GRAPH -->
-<canvas id="chart{{ forloop.counter }}"></canvas>
-
-<script>
-new Chart(document.getElementById("chart{{ forloop.counter }}"), {
-    type: 'bar',
-    data: {
-        labels: {{ item.labels|safe }},
-        datasets: [{
-            label: 'Votes',
-            data: {{ item.values|safe }}
-        }]
-    }
-});
-</script>
-
+    <a href="{% url 'declare_results' %}" class="btn btn-outline btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        Result Declaration
+    </a>
 </div>
 
-{% endfor %}
+{% if data %}
+    {% for item in data %}
+    <section class="result-card" data-result-group>
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">{{ item.election }}</h2>
+                <div class="card-subtitle tabular" data-total-votes>0 total votes</div>
+            </div>
+            {% if item.winners %}
+                {% if item.winners|length > 1 %}
+                    <span class="badge badge-warning badge-dot">Tie</span>
+                {% else %}
+                    <span class="badge badge-success badge-dot">Leading: {{ item.winners.0.name }}</span>
+                {% endif %}
+            {% else %}
+                <span class="badge badge-slate">Awaiting Votes</span>
+            {% endif %}
+        </div>
 
-</div>
+        <div class="card-body">
+            <div class="analytics-grid">
+                <div>
+                    {% if item.winners %}
+                        {% if item.winners|length > 1 %}
+                        <div class="winner-banner is-tie">
+                            <span class="winner-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                            </span>
+                            <div>
+                                <div class="winner-label">Tie Between Candidates</div>
+                                <div class="winner-text">
+                                    {% for w in item.winners %}
+                                        {{ w.name }} ({{ w.votes }} vote{{ w.votes|pluralize }}){% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="winner-banner">
+                            <span class="winner-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                            </span>
+                            <div>
+                                <div class="winner-label">Winner</div>
+                                <div class="winner-text">{{ item.winners.0.name }} &mdash; {{ item.winners.0.votes }} vote{{ item.winners.0.votes|pluralize }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endif %}
 
-<!-- SCRIPT -->
-<script>
-function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("show");
-}
-</script>
+                    {% for c in item.candidates %}
+                    <div class="result-row" data-votes="{{ c.votes }}">
+                        <span class="result-rank">{{ forloop.counter|stringformat:"02d" }}</span>
 
-</body>
-</html>
+                        {% if c.image %}
+                            <img src="/media/{{ c.image }}" alt="{{ c.name }}" class="avatar avatar-md">
+                        {% else %}
+                            <div class="avatar avatar-md" data-initials="{{ c.name }}"></div>
+                        {% endif %}
+
+                        <div class="result-row-body">
+                            <div class="result-row-head">
+                                <span class="result-name">
+                                    {{ c.name }}
+                                    <span class="badge badge-slate tabular" style="font-size:0.65rem; padding:2px 6px;">{{ c.id }}</span>
+                                </span>
+                                <span class="result-votes tabular">
+                                    {{ c.votes }} vote{{ c.votes|pluralize }}
+                                    <span class="result-pct" data-pct>(0%)</span>
+                                </span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                        <div style="padding:20px 0; color:var(--ink-muted); font-size:0.92rem;">No votes have been cast in this election yet.</div>
+                    {% endfor %}
+                </div>
+
+                <div class="chart-box">
+                    {% if item.values %}
+                        <canvas id="chart{{ forloop.counter }}"></canvas>
+                        <script>
+                        (function () {
+                            const palette = ['#2dd4bf', '#8b5cf6', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa'];
+                            const labels = {{ item.labels|safe }};
+                            const values = {{ item.values|safe }};
+                            const ctx = document.getElementById('chart{{ forloop.counter }}');
+                            if (!ctx || typeof Chart === 'undefined') return;
+                            new Chart(ctx, {
+                                type: 'bar',
+                                data: {
+                                    labels: labels,
+                                    datasets: [{
+                                        label: 'Votes',
+                                        data: values,
+                                        backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+                                        borderRadius: 8,
+                                        borderSkipped: false,
+                                        maxBarThickness: 54
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: true,
+                                    plugins: {
+                                        legend: { display: false },
+                                        tooltip: {
+                                            backgroundColor: '#18181f',
+                                            borderColor: 'rgba(255,255,255,0.14)',
+                                            borderWidth: 1,
+                                            padding: 10,
+                                            cornerRadius: 8,
+                                            titleColor: '#f4f4f5',
+                                            bodyColor: '#d4d4d8',
+                                            titleFont: { family: 'JetBrains Mono, monospace', weight: '600' },
+                                            bodyFont: { family: 'Inter, sans-serif' }
+                                        }
+                                    },
+                                    scales: {
+                                        x: {
+                                            grid: { display: false },
+                                            ticks: { color: '#d4d4d8', font: { family: 'JetBrains Mono, monospace', weight: '600' } }
+                                        },
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: { precision: 0, color: '#a1a1aa', font: { family: 'JetBrains Mono, monospace' } },
+                                            grid: { color: 'rgba(255,255,255,0.07)' }
+                                        }
+                                    }
+                                }
+                            });
+                        })();
+                        </script>
+                    {% else %}
+                        <div style="text-align:center; color:var(--ink-muted); padding:24px;">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 10px; opacity:0.55;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            <div style="font-family:var(--font-mono); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em;">No vote data to chart</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>No statistics available</h3>
+            <p>Charts and breakdowns will appear once elections receive votes.</p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,174 +1,179 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Register</title>
-
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            margin: 0;
-            background-color: #f4f6f9;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: white;
-            padding: 15px 25px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            position: fixed;
-            width: 100%;
-            top: 0;
-        }
-
-        .header-left {
-            display: flex;
-            gap: 10px;
-        }
-
-        .header a {
-            font-size: 22px;
-            text-decoration: none;
-            color: #2c3e50;
-            padding: 5px 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        .header h2 {
-            color: #28a745;
-            flex: 1;
-            text-align: center;
-        }
-
-        .content {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex: 1;
-            padding-top: 80px;
-        }
-
-        .card {
-            width: 350px;
-            background: white;
-            padding: 30px;
-            border-radius: 35px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        input, input[type="file"] {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 25px;
-            border: 1px solid #ccc;
-            background: transparent;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            border-radius: 25px;
-            background: #28a745;
-            color: white;
-            border: none;
-            margin-top: 10px;
-        }
-
-        .preview img {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            display: none;
-            margin-top: 10px;
-        }
-
-        .popup {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-        }
-
-        .error { color: red; }
-        .success { color: green; }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register · CivicBallot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'CSS/styles.css' %}">
 </head>
-
 <body>
 
-<div class="header">
-    <div class="header-left">
-        <a href="{% url 'login' %}">←</a>
-        <a href="" onclick="location.reload()">⟳</a>
-    </div>
-    <h2>Welcome! Let’s Create Your Account</h2>
-    <div></div>
-</div>
+<div class="auth-page">
+    <section class="auth-hero">
+        <div>
+            <a href="{% url 'login' %}" class="brand">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                </span>
+                <span>CivicBallot <span class="brand-sub">Online Voting</span></span>
+            </a>
+        </div>
 
-<div class="content">
-    <div class="card">
+        <div>
+            <span class="eyebrow" style="margin-bottom:14px;">Join in Seconds</span>
+            <h1>Ready to make your <em>choice</em>?</h1>
+            <p class="hero-lead">
+                Create your account once to vote in active elections and check results anytime.
+            </p>
 
-        <form method="POST" enctype="multipart/form-data" autocomplete="off">
-            {% csrf_token %}
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <span class="auth-feature-num">01</span>
+                    <div>
+                        <strong>Quick Sign-Up</strong>
+                        <span>Get your Voter ID in less than a minute.</span>
+                    </div>
+                </div>
+                <div class="auth-feature">
+                    <span class="auth-feature-num">02</span>
+                    <div>
+                        <strong>Profile Photo (Optional)</strong>
+                        <span>Personalize your voter account with a photo.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-            <!-- fake fields to block autofill -->
-            <input type="text" name="fakeuser" style="display:none">
-            <input type="password" name="fakepass" style="display:none">
+        <div class="auth-footer-note">
+            Already registered? Sign in to vote.
+        </div>
+    </section>
 
-            <input type="text" name="name" placeholder="Name" pattern="[A-Za-z]+( [A-Za-z]+)*" required>
-
-            <input type="text" name="mobile" placeholder="Mobile" pattern="[0-9]{10}" maxlength="10" required>
-
-            <input type="email" name="user_email" placeholder="Email" autocomplete="off" required>
-
-            <input type="password" name="user_password" placeholder="Password" autocomplete="new-password" required>
-
-            <input type="text" name="address" placeholder="Address" required>
-
-            <input type="file" name="profile_image" accept="image/*" onchange="previewImage(event)">
-
-            <div class="preview">
-                <img id="preview">
+    <section class="auth-panel">
+        <div class="auth-card wide">
+            <div class="auth-mobile-brand">
+                <a href="{% url 'login' %}" class="brand">
+                    <span class="brand-mark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+                    </span>
+                    <span>CivicBallot</span>
+                </a>
             </div>
 
-            <button type="submit">Register</button>
-        </form>
+            <div class="auth-card-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                <div>
+                    <span class="eyebrow">New Entry</span>
+                    <h2>Register voter</h2>
+                    <p>Complete your details to join the voter registry.</p>
+                </div>
+                <a href="{% url 'login' %}" class="btn btn-sm btn-outline">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back
+                </a>
+            </div>
 
-    </div>
+            {% if error %}
+                <div class="alert alert-error" role="alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>{{ error }}</span>
+                </div>
+            {% endif %}
+
+            {% if success %}
+                <div class="alert alert-success" role="status">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>{{ success }} — redirecting to sign in...</span>
+                </div>
+                <script>
+                    setTimeout(function () {
+                        window.location.href = "{% url 'login' %}";
+                    }, 1800);
+                </script>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" autocomplete="off">
+                {% csrf_token %}
+
+                <input type="text" name="fakeuser" style="display:none" tabindex="-1" aria-hidden="true">
+                <input type="password" name="fakepass" style="display:none" tabindex="-1" aria-hidden="true">
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Full Name</label>
+                        <input id="name" type="text" name="name" class="form-control" placeholder="e.g. Aarav Sharma" pattern="[A-Za-z]+( [A-Za-z]+)*" title="Letters and spaces only" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="mobile">Mobile Number</label>
+                        <input id="mobile" type="text" name="mobile" class="form-control" placeholder="10-digit number" pattern="[0-9]{10}" maxlength="10" title="Enter a 10-digit mobile number" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="user_email">Email Address</label>
+                        <input id="user_email" type="email" name="user_email" class="form-control" placeholder="you@example.com" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user_password">Password</label>
+                        <div class="input-icon-wrap has-right">
+                            <input id="user_password" type="password" name="user_password" class="form-control" placeholder="Min. 6 characters" minlength="6" autocomplete="new-password" required>
+                            <button type="button" class="pwd-toggle" onclick="togglePassword(this)" aria-label="Show password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="address">Residential Address</label>
+                    <input id="address" type="text" name="address" class="form-control" placeholder="Street, city, postal code" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Profile Photo <span style="font-weight:400; color:var(--ink-faint);">(Optional)</span></label>
+                    <label class="upload-zone" for="profile_image">
+                        <div class="upload-preview" id="previewBox">
+                            <svg id="previewIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            <img id="preview" alt="Profile preview" style="display:none;">
+                        </div>
+                        <div class="upload-meta">
+                            <div class="upload-title" id="fileLabel">Click to upload a portrait</div>
+                            <div class="upload-sub">PNG &middot; JPG &middot; WEBP</div>
+                        </div>
+                        <input id="profile_image" type="file" name="profile_image" accept="image/*" onchange="previewImage(event)">
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">
+                    Complete Registration
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+
+            <div class="auth-divider-link">
+                Already registered? <a href="{% url 'login' %}">Sign in</a>
+            </div>
+        </div>
+    </section>
 </div>
 
-{% if error %}
-<div class="popup"><span class="error">{{ error }}</span></div>
-{% endif %}
-
-{% if success %}
-<div class="popup"><span class="success">{{ success }}</span></div>
-<script>
-    setTimeout(() => {
-        window.location.href = "{% url 'login' %}";
-    }, 2000);
-</script>
-{% endif %}
-
+<script src="{% static 'JS/app.js' %}"></script>
 <script>
 function previewImage(event) {
-    let img = document.getElementById('preview');
-    img.src = URL.createObjectURL(event.target.files[0]);
+    const file = event.target.files[0];
+    if (!file) return;
+    const img = document.getElementById('preview');
+    const icon = document.getElementById('previewIcon');
+    const label = document.getElementById('fileLabel');
+    img.src = URL.createObjectURL(file);
     img.style.display = 'block';
+    if (icon) icon.style.display = 'none';
+    if (label) label.textContent = file.name;
 }
 </script>
-
 </body>
 </html>

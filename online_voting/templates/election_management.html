@@ -1,287 +1,151 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Election Management</title>
+{% extends 'base_admin.html' %}
 
-<style>
-body { 
-    font-family: 'Segoe UI'; 
-    margin: 0; 
-    background: #f4f6f9; 
-}
+{% block title %}Election Management{% endblock %}
+{% block page_title %}Election Management{% endblock %}
 
-/* HEADER */
-.header {
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    position: fixed;
-    top: 0;
-    width: 100%;
-    z-index: 1000;
-}
+{% block content %}
+<div class="section-header" style="margin-bottom:20px;">
+    <div>
+        <h1>Elections</h1>
+        <p>Create new elections or update schedules for existing ones.</p>
+    </div>
 
-.menu-icon {
-    position: absolute;
-    left: 20px;
-    font-size: 24px;
-    cursor: pointer;
-}
-
-.refresh-btn {
-    position: absolute;
-    right: 20px;
-    font-size: 22px;
-    text-decoration: none;
-    color: #2c3e50;
-}
-
-/* SIDEBAR */
-.sidebar {
-    width: 250px;
-    height: calc(100vh - 60px);
-    background: #2c3e50;
-    position: fixed;
-    top: 60px;
-    left: -250px;
-    transition: 0.3s;
-}
-
-.sidebar.show { left: 0; }
-
-.sidebar a {
-    display: block;
-    color: white;
-    padding: 12px;
-    text-decoration: none;
-}
-
-.sidebar a:hover { background: #34495e; }
-
-.dropdown-content {
-    display: none;
-    background: #34495e;
-}
-
-.dropdown:hover .dropdown-content { display: block; }
-
-/* CONTENT */
-.container { 
-    margin-top: 100px;
-}
-
-/* CREATE CARD */
-.card {
-    width: 400px;
-    margin: 40px auto;
-    padding: 30px;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-
-/* EDIT CARD */
-.table-card {
-    width: 85%;
-    margin: 40px auto;
-    padding: 30px;
-    background: white;
-    border-radius: 20px;
-}
-
-/* LABELS */
-label {
-    display: block;
-    margin-top: 12px;
-    font-weight: 500;
-}
-
-/* INPUT */
-input {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-}
-
-/* BUTTON */
-.btn {
-    padding: 8px 14px;
-    border: none;
-    border-radius: 6px;
-    color: white;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-.btn-primary { background: #2c3e50; }
-.btn-danger { background: #e74c3c; }
-
-/* TABLE */
-table {
-    width: 100%;
-    margin-top: 20px;
-    border-collapse: collapse;
-}
-
-th {
-    background: #2c3e50;
-    color: white;
-    padding: 10px;
-}
-
-td {
-    padding: 10px;
-    text-align: center;
-}
-
-td input {
-    width: 90%;
-}
-
-/* MESSAGES */
-.msg {
-    width: 400px;
-    margin: 10px auto;
-    padding: 10px;
-    border-radius: 8px;
-    text-align: center;
-}
-
-.success { background: #d4edda; }
-.error { background: #f8d7da; }
-
-</style>
-</head>
-
-<body>
-
-<!-- HEADER -->
-<div class="header">
-    <span class="menu-icon" onclick="toggleSidebar()">☰</span>
-    <h2>Election Management</h2>
-    <a href="javascript:location.reload();" class="refresh-btn">⟳</a>
+    <div class="tabs">
+        <a href="{% url 'election_management' %}?action=create" class="tab-link {% if action == 'create' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Create Election
+        </a>
+        <a href="{% url 'election_management' %}?action=edit" class="tab-link {% if action == 'edit' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Manage ({{ elections|length }})
+        </a>
+    </div>
 </div>
 
-<!-- SIDEBAR -->
-<div id="sidebar" class="sidebar">
-
-<a href="{% url 'admin_dashboard' %}">Dashboard</a>
-
-<div class="dropdown">
-<a>Election Management ▾</a>
-<div class="dropdown-content">
-<a href="{% url 'election_management' %}?action=create">Create Election</a>
-<a href="{% url 'election_management' %}?action=edit">Edit Election</a>
-</div>
-</div>
-
-<a href="{% url 'voter_mgt' %}">Voter Management</a>
-
-<div class="dropdown">
-<a>Candidate Management ▾</a>
-<div class="dropdown-content">
-<a href="{% url 'add_candidate' %}">Add</a>
-<a href="{% url 'candidate_list' %}">View</a>
-</div>
-</div>
-
-<a href="{% url 'declare_results' %}">Result Declaration</a>
-<a href="{% url 'view_votes' %}">View Votes & Stats</a>
-<a href="{% url 'logout' %}">Logout</a>
-
-</div>
-
-<div class="container">
-
-<!-- MESSAGES -->
+<!-- Flash Messages -->
 {% if messages %}
     {% for message in messages %}
-        <div class="msg {{ message.tags }}">{{ message }}</div>
+        <div class="alert {% if 'error' in message.tags %}alert-error{% else %}alert-success{% endif %}" role="status" data-auto-dismiss="5000">
+            {% if 'error' in message.tags %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            {% else %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            {% endif %}
+            <span>{{ message }}</span>
+        </div>
     {% endfor %}
 {% endif %}
 
 <!-- CREATE -->
 {% if action == 'create' %}
-<div class="card">
-<h3 style="text-align:center;">Create Election</h3>
+<div class="form-page-wrap">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Create New Election</h2>
+                <div class="card-subtitle">Set the title, category, date, and voting hours.</div>
+            </div>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
 
-<form method="POST">
-{% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="election_name">Election Name</label>
+                    <input id="election_name" type="text" name="name" class="form-control" placeholder="e.g. Student Council President 2026" required>
+                </div>
 
-<label>Election Name</label>
-<input type="text" name="name" required>
+                <div class="form-group">
+                    <label class="form-label" for="election_type">Election Type</label>
+                    <input id="election_type" type="text" name="type" class="form-control" placeholder="e.g. General, Departmental, Annual" required>
+                </div>
 
-<label>Election Type</label>
-<input type="text" name="type" required>
+                <div class="form-group">
+                    <label class="form-label" for="election_date">Election Date</label>
+                    <input id="election_date" type="date" name="date" class="form-control" required>
+                    <div class="form-hint">Past dates are not permitted.</div>
+                </div>
 
-<label>Date</label>
-<input type="date" name="date" required>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="start_time">Start Time</label>
+                        <input id="start_time" type="time" name="start_time" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="end_time">End Time</label>
+                        <input id="end_time" type="time" name="end_time" class="form-control" required>
+                    </div>
+                </div>
 
-<label>Start Time</label>
-<input type="time" name="start_time" required>
-
-<label>End Time</label>
-<input type="time" name="end_time" required>
-
-<button type="submit" name="submit" class="btn btn-primary" style="width:100%;">Create Election</button>
-
-</form>
+                <button type="submit" name="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                    Create Election
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
 {% endif %}
 
 <!-- EDIT -->
 {% if action == 'edit' %}
-<div class="table-card">
-<h3 style="text-align:center;">Edit Elections</h3>
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Manage Existing Elections</h2>
+            <div class="card-subtitle">Edit details inline and save, or remove an election permanently.</div>
+        </div>
+    </div>
 
-<table>
-<tr>
-<th>ID</th>
-<th>Name</th>
-<th>Type</th>
-<th>Date</th>
-<th>Start</th>
-<th>End</th>
-<th>Action</th>
-</tr>
+    {% if elections %}
+        {% for e in elections %}
+        <form id="edit-form-{{ e.election_id }}" method="POST" style="display:none;">
+            {% csrf_token %}
+            <input type="hidden" name="id" value="{{ e.election_id }}">
+        </form>
+        {% endfor %}
 
-{% for e in elections %}
-<tr>
-<form method="POST">
-{% csrf_token %}
-<input type="hidden" name="id" value="{{ e.election_id }}">
-
-<td>{{ e.election_id }}</td>
-<td><input type="text" name="name" value="{{ e.election_name }}"></td>
-<td><input type="text" name="type" value="{{ e.election_type }}"></td>
-<td><input type="date" name="date" value="{{ e.date|date:'Y-m-d' }}"></td>
-<td><input type="time" name="start_time" value="{{ e.start_time|time:'H:i' }}"></td>
-<td><input type="time" name="end_time" value="{{ e.end_time|time:'H:i' }}"></td>
-
-<td>
-<button type="submit" name="update" class="btn btn-primary">Update</button>
-<button type="submit" name="delete_single" class="btn btn-danger">Delete</button>
-</td>
-
-</form>
-</tr>
-{% endfor %}
-</table>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in elections %}
+                    <tr>
+                        <td><span class="badge badge-slate tabular">{{ e.election_id }}</span></td>
+                        <td><input form="edit-form-{{ e.election_id }}" type="text" name="name" class="form-control form-control-sm" value="{{ e.election_name }}" style="min-width:170px;" required></td>
+                        <td><input form="edit-form-{{ e.election_id }}" type="text" name="type" class="form-control form-control-sm" value="{{ e.election_type }}" style="min-width:110px;" required></td>
+                        <td><input form="edit-form-{{ e.election_id }}" type="date" name="date" class="form-control form-control-sm" value="{{ e.date|date:'Y-m-d' }}" required></td>
+                        <td><input form="edit-form-{{ e.election_id }}" type="time" name="start_time" class="form-control form-control-sm" value="{{ e.start_time|time:'H:i' }}" required></td>
+                        <td><input form="edit-form-{{ e.election_id }}" type="time" name="end_time" class="form-control form-control-sm" value="{{ e.end_time|time:'H:i' }}" required></td>
+                        <td style="text-align:right; white-space:nowrap;">
+                            <button form="edit-form-{{ e.election_id }}" type="submit" name="update" class="btn btn-sm btn-soft-primary">Update</button>
+                            <button form="edit-form-{{ e.election_id }}" type="submit" name="delete_single" class="btn btn-sm btn-soft-danger" onclick="return confirm('Delete election {{ e.election_name|escapejs }}? All associated candidates and votes will also be removed.');">Delete</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3>No elections found</h3>
+            <p>Create your first election to start adding candidates and collecting votes.</p>
+            <a href="{% url 'election_management' %}?action=create" class="btn btn-primary btn-sm">Create Election</a>
+        </div>
+    {% endif %}
 </div>
 {% endif %}
-
-</div>
-
-<script>
-function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("show");
-}
-</script>
-
-</body>
-</html>
+{% endblock %}
